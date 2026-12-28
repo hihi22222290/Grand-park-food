@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grand Park Food — Đặt đồ ăn Vinhomes Grand Park</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 60px; }
+    header {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: var(--primary); }
+    .online-badge {
+      font-size: 12px; background: #ecfdf5; color: var(--green);
+      padding: 4px 10px; border-radius: 99px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; display: inline-block; }
+    .container { max-width: 960px; margin: 16px auto; padding: 0 14px; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center;
+    }
+    input, select, textarea {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: #fff; color: var(--text); outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    button {
+      padding: 9px 14px; border: none; border-radius: 8px; font-size: 14px;
+      font-weight: 600; cursor: pointer; background: var(--primary); color: #fff;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #e5e7eb; color: var(--text); }
+    button.secondary:hover { background: #d1d5db; }
+    button.danger { background: var(--red); }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+    }
+    .tab { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #btnSuggest { margin-left: auto; }
+    @media (max-width: 520px) {
+      #btnSuggest {
+        width: 100%;
+        margin-left: 0;
+        text-align: center;
+      }
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .toolbar input,
+      .toolbar select {
+        width: 100%;
+      }
+    }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-weight: 700; font-size: 16px; margin: 0; }
+    .zone-tag {
+      font-size: 11px; background: #fff7ed; color: var(--primary);
+      padding: 2px 8px; border-radius: 99px; font-weight: 600; white-space: nowrap;
+    }
+    .menu-text { font-size: 13px; color: var(--muted); white-space: pre-line; margin: 0; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .heart { background: none; color: var(--muted); font-size: 18px; padding: 2px 6px; }
+    .heart.liked { color: #e11d48; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
+    }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 18px; width: 100%; max-width: 420px;
+      display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 4px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 10px; grid-column: 1 / -1; }
+    .admin-bar {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">Grand Park Food</div>
+      <div style="font-size:12px;color:var(--muted)">Vinhomes Grand Park</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <span class="online-badge"><span class="dot"></span> <span id="onlineCount">1</span> đang xem</span>
+      <button class="secondary small" id="btnAuth">Admin</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="adminBar" class="admin-bar" style="display:none;">
+      <span>Đã đăng nhập Admin: <strong id="adminEmailDisplay"></strong></span>
+      <div style="display:flex;gap:6px;">
+        <button class="small" id="btnOpenAdd">+ Thêm quán</button>
+        <button class="secondary small" id="btnLogout">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="all">Tất cả quán</button>
+      <button class="tab" data-tab="fav">Yêu thích (<span id="favCount">0</span>)</button>
+      <button class="tab" data-tab="pending" id="tabPending" style="display:none;">Chờ duyệt (<span id="pendingCount">0</span>)</button>
+      <button class="secondary" id="btnSuggest">+ Đăng ký quán của bạn</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Tìm tên quán, món ăn..." style="flex:1;min-width:180px;" />
+      <select id="zoneFilter">
+        <option value="">Tất cả phân khu</option>
+        <option value="The Rainbow">The Rainbow</option>
+        <option value="The Origami">The Origami</option>
+        <option value="The Beverly">The Beverly</option>
+        <option value="Glory Heights">Glory Heights</option>
+        <option value="Manhattan">Manhattan</option>
+        <option value="Khác">Khác</option>
+      </select>
+    </div>
+
+    <div id="listContainer" class="grid">
+      <div class="empty">Đang tải danh sách quán...</div>
+    </div>
+  </div>
+
+  <!-- Modal Đăng nhập Admin -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>Đăng nhập Admin</h3>
+      <input type="email" id="loginEmail" placeholder="Email" value="filong2k4@gmail.com" />
+      <input type="password" id="loginPass" placeholder="Mật khẩu" />
+      <div style="font-size:12px;color:var(--red);" id="authErr"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('authModal')">Hủy</button>
+        <button id="btnDoLogin">Đăng nhập</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa / Đăng ký quán -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="modal">
+      <h3 id="formTitle">Thêm quán mới</h3>
+      <input type="hidden" id="editId" />
+      <input type="text" id="fName" placeholder="Tên quán *" required />
+      <select id="fZone">
+        <option value="The Rainbow">The Rainbow</option>
+        <option value="The Origami">The Origami</option>
+        <option value="The Beverly">The Beverly</option>
+        <option value="Glory Heights">Glory Heights</option>
+        <option value="Manhattan">Manhattan</option>
+        <option value="Khác">Khác</option>
+      </select>
+      <input type="text" id="fPhone" placeholder="Số điện thoại / Zalo đặt món *" />
+      <textarea id="fMenu" rows="4" placeholder="Thực đơn & giá tham khảo (mỗi món 1 dòng)..."></textarea>
+      <div style="font-size:12px;color:var(--red);" id="formErr"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('formModal')">Hủy</button>
+        <button id="btnSaveQuan">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc,
+      doc, setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKf1bJQn9NUhP3OxWEyxupbypqZzV6u3U",
+      authDomain: "grand-park-food.firebaseapp.com",
+      projectId: "grand-park-food",
+      storageBucket: "grand-park-food.firebasestorage.app",
+      messagingSenderId: "58496622619",
+      appId: "1:58496622619:web:21e1431fe3da763662d8be",
+      measurementId: "G-ELT80XQZXV"
+    };
+
+    const ADMIN_EMAIL = "filong2k4@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let allQuan = [];
+    let pendingQuan = [];
+    let currentTab = "all";
+    let isAdmin = false;
+    let formMode = "admin"; // "admin" | "suggest"
+
+    // Yêu thích lưu trên thiết bị (localStorage)
+    const FAV_KEY = "gp_food_favs";
+    const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    const toggleFav = (id) => {
+      const favs = getFavs();
+      const idx = favs.indexOf(id);
+      if (idx > -1) favs.splice(idx, 1);
+      else favs.push(id);
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+      document.getElementById("favCount").textContent = favs.length;
+      render();
+    };
+    document.getElementById("favCount").textContent = getFavs().length;
+
+    // Modal helpers
+    window.closeModal = (id) => { document.getElementById(id).style.display = "none"; };
+    const openModal = (id) => { document.getElementById(id).style.display = "flex"; };
+
+    // Bộ đếm người đang online (có độ trễ nhẹ 30 giây cập nhật 1 lần)
+    const SESSION_KEY = "gp_session_id";
+    let sessionId = localStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = "u_" + Math.random().toString(36).slice(2, 10) + Date.now();
+      localStorage.setItem(SESSION_KEY, sessionId);
+    }
+    const pingOnline = async () => {
+      try {
+        await setDoc(doc(db, "online", sessionId), {
+          lastSeen: Date.now()
+        }, { merge: true });
+      } catch (e) { console.warn("Online ping error:", e); }
+    };
+    pingOnline();
+    setInterval(pingOnline, 30000);
+
+    onSnapshot(collection(db, "online"), (snap) => {
+      const now = Date.now();
+      let count = 0;
+      snap.forEach((d) => {
+        const last = d.data().lastSeen || 0;
+        if (now - last < 90000) count++;
+      });
+      document.getElementById("onlineCount").textContent = Math.max(1, count);
+    });
+
+    // Lắng nghe danh sách quán
+    onSnapshot(collection(db, "quan"), (snap) => {
+      allQuan = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    });
+
+    // Lắng nghe quán chờ duyệt (chỉ khi Admin đăng nhập)
+    let unsubPending = null;
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = !!(user && user.email === ADMIN_EMAIL);
+      document.getElementById("adminBar").style.display = isAdmin ? "flex" : "none";
+      document.getElementById("tabPending").style.display = isAdmin ? "inline-block" : "none";
+      document.getElementById("btnAuth").style.display = isAdmin ? "none" : "inline-block";
+      if (isAdmin) {
+        document.getElementById("adminEmailDisplay").textContent = user.email;
+        if (!unsubPending) {
+          unsubPending = onSnapshot(collection(db, "choduyet"), (snap) => {
+            pendingQuan = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            document.getElementById("pendingCount").textContent = pendingQuan.length;
+            if (currentTab === "pending") render();
+          });
+        }
+      } else {
+        if (unsubPending) { unsubPending(); unsubPending = null; }
+        pendingQuan = [];
+        if (currentTab === "pending") currentTab = "all";
+      }
+      render();
+    });
+
+    // Render danh sách
+    function render() {
+      const container = document.getElementById("listContainer");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const zone = document.getElementById("zoneFilter").value;
+      const favs = getFavs();
+
+      let list = currentTab === "pending" ? pendingQuan : allQuan;
+      if (currentTab === "fav") list = list.filter((item) => favs.includes(item.id));
+      if (zone) list = list.filter((item) => item.zone === zone);
+      if (q) {
+        list = list.filter((item) =>
+          (item.name || "").toLowerCase().includes(q) ||
+          (item.menu || "").toLowerCase().includes(q)
+        );
+      }
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Chưa có quán nào phù hợp.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const liked = favs.includes(item.id);
+        card.innerHTML = `
+          <div class="card-head">
+            <h4 class="card-title">${escapeHtml(item.name || "Không tên")}</h4>
+            <span class="zone-tag">${escapeHtml(item.zone || "Khác")}</span>
+          </div>
+          <p class="menu-text">${escapeHtml(item.menu || "Chưa có thực đơn")}</p>
+          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a>` : "Chưa cập nhật"}</div>
+          <div class="card-actions">
+            ${currentTab !== "pending" ? `<button class="heart ${liked ? "liked" : ""}" data-fav="${item.id}" title="Yêu thích">${liked ? "❤️" : "🤍"}</button>` : `<span></span>`}
+            <div style="display:flex;gap:6px;">
+              ${currentTab === "pending" && isAdmin ? `
+                <button class="small" data-approve="${item.id}">Duyệt</button>
+                <button class="danger small" data-del-pending="${item.id}">Xóa</button>
+              ` : ""}
+              ${currentTab !== "pending" && isAdmin ? `
+                <button class="secondary small" data-edit="${item.id}">Sửa</button>
+                <button class="danger small" data-del="${item.id}">Xóa</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("[data-fav]").forEach((btn) =>
+        btn.onclick = () => toggleFav(btn.dataset.fav)
+      );
+      container.querySelectorAll("[data-edit]").forEach((btn) =>
+        btn.onclick = () => openEdit(btn.dataset.edit)
+      );
+      container.querySelectorAll("[data-del]").forEach((btn) =>
+        btn.onclick = async () => {
+          if (confirm("Xóa quán này?")) await deleteDoc(doc(db, "quan", btn.dataset.del));
+        }
+      );
+      container.querySelectorAll("[data-approve]").forEach((btn) =>
+        btn.onclick = async () => {
+          const item = pendingQuan.find((x) => x.id === btn.dataset.approve);
+          if (!item) return;
+          const { id, ...data } = item;
+          await addDoc(collection(db, "quan"), data);
+          await deleteDoc(doc(db, "choduyet", id));
+        }
+      );
+      container.querySelectorAll("[data-del-pending]").forEach((btn) =>
+        btn.onclick = async () => {
+          if (confirm("Xóa đơn đăng ký này?")) await deleteDoc(doc(db, "choduyet", btn.dataset.delPending));
+        }
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    // Tabs & Filter
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.onclick = () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        currentTab = t.dataset.tab;
+        render();
+      };
+    });
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("zoneFilter").onchange = render;
+
+    // Auth
+    document.getElementById("btnAuth").onclick = () => openModal("authModal");
+    document.getElementById("btnLogout").onclick = () => signOut(auth);
+    document.getElementById("btnDoLogin").onclick = async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      document.getElementById("authErr").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        closeModal("authModal");
+        document.getElementById("loginPass").value = "";
+      } catch (e) {
+        document.getElementById("authErr").textContent = "Sai email hoặc mật khẩu!";
+      }
+    };
+
+    // Thêm / Đăng ký / Sửa
+    document.getElementById("btnOpenAdd").onclick = () => {
+      formMode = "admin";
+      document.getElementById("formTitle").textContent = "Thêm quán mới";
+      document.getElementById("editId").value = "";
+      document.getElementById("fName").value = "";
+      document.getElementById("fPhone").value = "";
+      document.getElementById("fMenu").value = "";
+      document.getElementById("formErr").textContent = "";
+      openModal("formModal");
+    };
+    document.getElementById("btnSuggest").onclick = () => {
+      formMode = "suggest";
+      document.getElementById("formTitle").textContent = "Đăng ký quán của bạn (chờ Admin duyệt)";
+      document.getElementById("editId").value = "";
+      document.getElementById("fName").value = "";
+      document.getElementById("fPhone").value = "";
+      document.getElementById("fMenu").value = "";
+      document.getElementById("formErr").textContent = "";
+      openModal("formModal");
+    };
+    function openEdit(id) {
+      const item = allQuan.find((x) => x.id === id);
+      if (!item) return;
+      formMode = "admin";
+      document.getElementById("formTitle").textContent = "Sửa thông tin quán";
+      document.getElementById("editId").value = id;
+      document.getElementById("fName").value = item.name || "";
+      document.getElementById("fZone").value = item.zone || "Khác";
+      document.getElementById("fPhone").value = item.phone || "";
+      document.getElementById("fMenu").value = item.menu || "";
+      document.getElementById("formErr").textContent = "";
+      openModal("formModal");
+    }
+    document.getElementById("btnSaveQuan").onclick = async () => {
+      const name = document.getElementById("fName").value.trim();
+      const zone = document.getElementById("fZone").value;
+      const phone = document.getElementById("fPhone").value.trim();
+      const menu = document.getElementById("fMenu").value.trim();
+      const editId = document.getElementById("editId").value;
+
+      if (!name) {
+        document.getElementById("formErr").textContent = "Vui lòng nhập tên quán!";
+        return;
+      }
+      try {
+        if (formMode === "suggest") {
+          await addDoc(collection(db, "choduyet"), { name, zone, phone, menu, createdAt: Date.now() });
+          alert("Đã gửi thông tin đăng ký quán! Chờ Admin duyệt nhé.");
+        } else if (editId) {
+          await updateDoc(doc(db, "quan", editId), { name, zone, phone, menu });
+        } else {
+          await addDoc(collection(db, "quan"), { name, zone, phone, menu, createdAt: Date.now() });
+        }
+        closeModal("formModal");
+      } catch (e) {
+        document.getElementById("formErr").textContent = "Lỗi lưu dữ liệu: " + e.message;
+      }
+    };
+  </script>
+</body>
+</html>
