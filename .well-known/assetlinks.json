@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.grandparkfood.app",
+      "sha256_cert_fingerprints": [
+        "C2:D7:1E:C2:06:47:3A:38:43:11:F1:62:57:13:DC:A4:47:6C:18:82:AE:DA:63:CE:29:45:25:D8:F3:C1:56:52"
+      ]
+    }
+  }
+]
