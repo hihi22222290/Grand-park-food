@@ -9,15 +9,15 @@
   "theme_color": "#ea580c",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./Logo1.png.jpeg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./Logo2.png.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "maskable"
     }
   ]
