@@ -67,19 +67,9 @@
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     #btnSuggest { margin-left: auto; }
     @media (max-width: 520px) {
-      #btnSuggest {
-        width: 100%;
-        margin-left: 0;
-        text-align: center;
-      }
-      .toolbar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .toolbar input,
-      .toolbar select {
-        width: 100%;
-      }
+      #btnSuggest { width: 100%; margin-left: 0; text-align: center; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar input, .toolbar select { width: 100%; }
     }
     .grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px;
@@ -97,6 +87,7 @@
     .menu-text { font-size: 13px; color: var(--muted); white-space: pre-line; margin: 0; }
     .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border); }
     .heart { background: none; color: var(--muted); font-size: 18px; padding: 2px 6px; }
+    .heart:hover { background: #fff7ed; }
     .heart.liked { color: #e11d48; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.45);
@@ -119,6 +110,75 @@
       padding: 10px 14px; border-radius: 10px; margin-bottom: 14px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
+
+    .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip, .chip:hover { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 99px; padding: 7px 12px; font-size: 13px; }
+    .chip.active, .chip.active:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ===== Hôm nay ăn gì / uống gì ===== */
+    .picker {
+      background: #fff7ed; border: 2px dashed #fdba74; border-radius: 16px;
+      padding: 14px; margin-bottom: 16px; text-align: center;
+    }
+    .picker-note { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--primary-hover); }
+    .picker-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .picker-btns button { padding: 14px 8px; font-size: 15px; border-radius: 12px; }
+    .picker-btns button:active { transform: scale(0.96); }
+    #btnDrink { background: #0f766e; }
+    #btnDrink:hover { background: #115e59; }
+    .spin-box { text-align: center; }
+    .spin-emoji { font-size: 64px; line-height: 1.3; }
+    .spin-name {
+      font-size: 21px; font-weight: 800; min-height: 64px; padding: 8px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border); border-radius: 12px; overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .spinning .spin-emoji { animation: shake .25s infinite; }
+    .spinning .spin-name span { animation: roll .12s ease-out; }
+    .done .spin-emoji { animation: pop .6s ease-out; }
+    .done .spin-name { border-color: var(--primary); background: #fff7ed; animation: pop .5s ease-out; }
+    .spin-info { font-size: 14px; margin: 10px 0 0; line-height: 1.7; }
+    @keyframes shake { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+    @keyframes roll { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    .confetti { position: fixed; top: -20px; z-index: 60; pointer-events: none; font-size: 22px; animation: fall 1.8s linear forwards; }
+    @keyframes fall { to { transform: translateY(105vh) rotate(540deg); } }
+
+    /* Thanh danh mục: ô to, cuộn ngang */
+    .cats { flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding: 4px 2px 12px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    .chip, .chip:hover { flex: 0 0 96px; min-height: 92px; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; line-height: 1.25; scroll-snap-align: start; }
+    .chip b { font-size: 30px; font-weight: 400; line-height: 1.1; }
+
+    /* Đề xuất Kim cương / Vàng / Bạc */
+    .card.tier { border: 2px solid var(--neon); animation: neon 1.8s ease-in-out infinite alternate; }
+    .card.diamond { --neon: #22d3ee; }
+    .card.gold { --neon: #fbbf24; }
+    .card.silver { --neon: #a5b4c8; }
+    .tier-badge { align-self: flex-start; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 99px; background: #111827; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+    @keyframes neon {
+      from { box-shadow: 0 0 4px var(--neon), inset 0 0 4px var(--neon); }
+      to { box-shadow: 0 0 10px var(--neon), 0 0 22px var(--neon), inset 0 0 8px var(--neon); }
+    }
+    @media (prefers-reduced-motion: reduce) { .card.tier { animation: none; box-shadow: 0 0 12px var(--neon); } }
+    .cat-row { display: flex; gap: 6px; align-items: center; }
+    .cat-row .c-icon { width: 52px; text-align: center; }
+    .cat-row .c-name { flex: 1; min-width: 0; }
+    .cat-row label { font-size: 11px; display: flex; align-items: center; gap: 3px; }
+
+    /* Ghim danh mục + tìm kiếm khi kéo xuống */
+    .stickybar { position: sticky; top: var(--header-h, 66px); z-index: 9; background: var(--bg); margin: 0 -14px 12px; padding: 6px 14px 8px; box-shadow: 0 6px 8px -8px rgba(0,0,0,.3); }
+    .stickybar .cats { margin: 0; padding: 2px 2px 8px; }
+    .stickybar .chip { min-height: 74px; gap: 4px; padding: 6px; }
+    .stickybar .chip b { font-size: 26px; }
+    .stickybar .toolbar { margin: 0; flex-direction: row; flex-wrap: nowrap; align-items: center; }
+    .stickybar .toolbar input { flex: 1; min-width: 0 !important; width: auto; }
+    .stickybar .toolbar select { width: 42%; max-width: 200px; flex-shrink: 0; }
+
+    .tagbar { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; }
+    .tagchip, .tagchip:hover { flex-shrink: 0; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
+    .tagchip.active, .tagchip.active:hover { background: #111827; color: #fff; border-color: #111827; }
+    .tagchecks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -141,8 +201,20 @@
       <span>Đã đăng nhập Admin: <strong id="adminEmailDisplay"></strong></span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button class="small" id="btnOpenAdd">+ Thêm quán</button>
+        <button class="secondary small" id="btnOpenFeat">💎 Đề xuất</button>
+        <button class="secondary small" id="btnOpenCats">Sửa danh mục</button>
         <button class="secondary small" id="btnOpenBrand">Cài đặt web</button>
+        <button class="secondary small" id="btnSeed">Nạp quán mẫu</button>
+        <button class="danger small" id="btnUnseed">Xóa quán mẫu</button>
         <button class="secondary small" id="btnLogout">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="picker">
+      <p class="picker-note">Bạn không biết ăn gì? Hãy ấn vào đây để admin chọn giúp 👇</p>
+      <div class="picker-btns">
+        <button type="button" id="btnFood">🍜 Hôm nay ăn gì?</button>
+        <button type="button" id="btnDrink">🧋 Hôm nay uống gì?</button>
       </div>
     </div>
 
@@ -150,8 +222,11 @@
       <button class="tab active" data-tab="all">Tất cả quán</button>
       <button class="tab" data-tab="fav">Yêu thích (<span id="favCount">0</span>)</button>
       <button class="tab" data-tab="pending" id="tabPending" style="display:none;">Chờ duyệt (<span id="pendingCount">0</span>)</button>
-      <button class="secondary" id="btnSuggest">+ Đăng ký quán của bạn</button>
+      <button class="secondary" id="btnSuggest">+ Đăng ký quán / dịch vụ</button>
     </div>
+
+    <div class="stickybar">
+    <div class="cats" id="catBar"></div>
 
     <div class="toolbar">
       <input type="text" id="searchInput" placeholder="Tìm tên quán, món ăn..." style="flex:1;min-width:180px;" />
@@ -165,9 +240,57 @@
         <option value="Khác">Khác</option>
       </select>
     </div>
+      <div class="tagbar">
+        <button type="button" class="tagchip" data-tag="som" aria-pressed="false">🌅 Mở sớm</button>
+        <button type="button" class="tagchip" data-tag="khuya" aria-pressed="false">🌙 Mở khuya</button>
+        <button type="button" class="tagchip" data-tag="ship" aria-pressed="false">🛵 Free ship</button>
+      </div>
+    </div>
 
     <div id="listContainer" class="grid">
       <div class="empty">Đang tải danh sách quán...</div>
+    </div>
+  </div>
+
+  <!-- Modal random món -->
+  <div class="modal-backdrop" id="spinModal">
+    <div class="modal spin-box" id="spinBox">
+      <h3 id="spinTitle"></h3>
+      <div class="spin-emoji" id="spinEmoji"></div>
+      <div class="spin-name" aria-live="polite"><span id="spinName"></span></div>
+      <p class="spin-info" id="spinInfo"></p>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button class="secondary" id="btnSpinClose">Đóng</button>
+        <button id="btnSpinAgain">🔄 Chọn lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="featModal">
+    <div class="modal">
+      <h3>Chọn quán đề xuất</h3>
+      <label class="field-label" for="sel-diamond">💎 Kim cương</label><select id="sel-diamond"></select>
+      <label class="field-label" for="sel-gold">🥇 Vàng</label><select id="sel-gold"></select>
+      <label class="field-label" for="sel-silver">🥈 Bạc</label><select id="sel-silver"></select>
+      <div style="font-size:12px;color:var(--red);" id="featErr"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('featModal')">Hủy</button>
+        <button id="btnSaveFeat">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="catModal">
+    <div class="modal">
+      <h3>Sửa danh mục</h3>
+      <div class="field-label">Tích "Random" cho mục là đồ ăn uống của người</div>
+      <div id="catRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <button class="secondary" id="btnAddCat">+ Thêm mục</button>
+      <div style="font-size:12px;color:var(--red);" id="catErr"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="secondary" onclick="closeModal('catModal')">Hủy</button>
+        <button id="btnSaveCats">Lưu</button>
+      </div>
     </div>
   </div>
 
@@ -217,6 +340,7 @@
       <h3 id="formTitle">Thêm quán mới</h3>
       <input type="hidden" id="editId" />
       <input type="text" id="fName" placeholder="Tên quán *" required />
+      <select id="fCat"></select>
       <select id="fZone">
         <option value="The Rainbow">The Rainbow</option>
         <option value="The Origami">The Origami</option>
@@ -226,6 +350,11 @@
         <option value="Khác">Khác</option>
       </select>
       <input type="text" id="fPhone" placeholder="Số điện thoại / Zalo đặt món *" />
+      <div class="tagchecks">
+        <label><input type="checkbox" class="f-tag" value="som"> 🌅 Mở sớm</label>
+        <label><input type="checkbox" class="f-tag" value="khuya"> 🌙 Mở khuya</label>
+        <label><input type="checkbox" class="f-tag" value="ship"> 🛵 Free ship</label>
+      </div>
       <textarea id="fMenu" rows="4" placeholder="Thực đơn & giá tham khảo (mỗi món 1 dòng)..."></textarea>
       <div style="font-size:12px;color:var(--red);" id="formErr"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -269,6 +398,23 @@
     let allQuan = [];
     let pendingQuan = [];
     let currentTab = "all";
+    let currentCat = "";
+    const TAGS = { som: "🌅 Mở sớm", khuya: "🌙 Mở khuya", ship: "🛵 Free ship" };
+    const activeTags = new Set();
+    const setFormTags = (tags = []) => document.querySelectorAll(".f-tag").forEach((x) => { x.checked = tags.includes(x.value); });
+    let cats = [
+      { key: "com", icon: "🍚", name: "Món cơm", random: true },
+      { key: "monnuoc", icon: "🍜", name: "Món nước", random: true },
+      { key: "douong", icon: "🧋", name: "Nước uống", random: true },
+      { key: "anvat", icon: "🍢", name: "Ăn vặt", random: true },
+      { key: "thucung", icon: "🐶", name: "Thức ăn thú cưng", random: false },
+      { key: "vesinh", icon: "🧹", name: "Dịch vụ vệ sinh", random: false },
+      { key: "suachua", icon: "🔧", name: "Dịch vụ sửa chữa", random: false }
+    ];
+    let featured = {};
+    const TIERS = [["diamond", "💎 Kim cương"], ["gold", "🥇 Vàng"], ["silver", "🥈 Bạc"]];
+    const findCat = (key) => cats.find((c) => c.key === key);
+    const tierOf = (id) => TIERS.findIndex(([k]) => featured[k] === id);
     let isAdmin = false;
     let formMode = "admin";
     let brandConfig = { ...DEFAULT_BRAND };
@@ -396,12 +542,20 @@
       let list = currentTab === "pending" ? pendingQuan : allQuan;
       if (currentTab === "fav") list = list.filter((item) => favs.includes(item.id));
       if (zone) list = list.filter((item) => item.zone === zone);
+      // Đơn chờ duyệt luôn hiện đủ, không lọc theo danh mục
+      if (currentCat && currentTab !== "pending") list = list.filter((item) => item.cat === currentCat);
       if (q) {
         list = list.filter((item) =>
           (item.name || "").toLowerCase().includes(q) ||
           (item.menu || "").toLowerCase().includes(q)
         );
       }
+
+      // Lọc theo nút đang bật
+      if (currentTab !== "pending") list = list.filter((item) => [...activeTags].every((t) => item.tags?.includes(t)));
+      // Kim cương, Vàng, Bạc đứng đầu
+      const rank = (item) => { const i = tierOf(item.id); return i < 0 ? TIERS.length : i; };
+      if (currentTab !== "pending") list = [...list].sort((a, b) => rank(a) - rank(b));
 
       if (!list.length) {
         container.innerHTML = `<div class="empty">Chưa có quán nào phù hợp.</div>`;
@@ -411,15 +565,20 @@
       container.innerHTML = "";
       list.forEach((item) => {
         const card = document.createElement("div");
-        card.className = "card";
+        const tier = currentTab === "pending" ? null : TIERS[tierOf(item.id)];
+        card.className = tier ? `card tier ${tier[0]}` : "card";
         const liked = favs.includes(item.id);
+        const cat = findCat(item.cat);
         card.innerHTML = `
+          ${tier ? `<span class="tier-badge">${tier[1]} đề xuất</span>` : ""}
           <div class="card-head">
             <h4 class="card-title">${escapeHtml(item.name || "Không tên")}</h4>
             <span class="zone-tag">${escapeHtml(item.zone || "Khác")}</span>
           </div>
+          ${cat ? `<div style="font-size:12px;font-weight:600;">${escapeHtml(cat.icon + " " + cat.name)}</div>` : ""}
+          ${item.tags?.length ? `<div style="font-size:12px;color:var(--green);">${item.tags.map((t) => TAGS[t]).filter(Boolean).join(" &nbsp; ")}</div>` : ""}
           <p class="menu-text">${escapeHtml(item.menu || "Chưa có thực đơn")}</p>
-          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a>` : "Chưa cập nhật"}</div>
+          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a> <button type="button" class="secondary small" data-copy="${escapeHtml(item.phone)}">📋 Copy</button>` : "Chưa cập nhật"}</div>
           <div class="card-actions">
             ${currentTab !== "pending" ? `<button class="heart ${liked ? "liked" : ""}" data-fav="${item.id}" title="Yêu thích">${liked ? "❤️" : "🤍"}</button>` : `<span></span>`}
             <div style="display:flex;gap:6px;">
@@ -464,17 +623,285 @@
       );
     }
 
+    // Copy số điện thoại; có cách dự phòng cho trình duyệt chặn clipboard
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+      const box = document.createElement("textarea");
+      box.value = text;
+      box.readOnly = true;
+      box.style.cssText = "position:fixed;top:0;opacity:0";
+      document.body.appendChild(box);
+      box.select();
+      box.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      box.remove();
+      return ok;
+    }
+    document.addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("[data-copy]");
+      if (!btn) return;
+      const ok = await copyText(btn.dataset.copy);
+      btn.textContent = ok ? "✅ Đã copy" : "Nhấn giữ số để copy";
+      setTimeout(() => { btn.textContent = "📋 Copy"; }, 1500);
+    });
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (s) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[s]));
     }
 
+    /* ===== Hôm nay ăn gì / uống gì ===== */
+    // Dòng menu bắt đầu bằng (hoặc chứa) các từ này được xem là đồ uống
+    const DRINK_RE = /^(trà|cà phê|café|cafe|cf|coffee|sinh tố|nước|sữa|matcha|cacao|ca cao|soda|bạc xỉu|rau má|sâm|latte|capp?uccino|espresso|americano|mojito|đá xay|đá me|bia|coca|pepsi|7up|sting|dừa|yakult)(?=$|[\s,.:(\-–\d])|trà sữa|nước ép|sinh tố|đá xay/;
+
+    // Dùng cho quán chưa gán danh mục: nhận ra đồ thú cưng và dịch vụ
+    const NOT_FOOD_RE = /thú cưng|pet ?shop|(cho|hạt|pate) (chó|mèo)|vệ sinh|dọn nhà|giặt|sửa|thông nghẹt|lắp đặt/;
+
+    function getDishes(type) {
+      const zone = document.getElementById("zoneFilter").value;
+      const dishes = [];
+      allQuan.filter((q) => (!zone || q.zone === zone) && (!q.cat || findCat(q.cat)?.random)).forEach((quan) => {
+        String(quan.menu || "").split("\n").forEach((line) => {
+          const text = line.normalize("NFC").replace(/^[\s\-–•*+.\d)]*(?=\p{L}|7up)/u, "").trim();
+          // Bỏ dòng trống và dòng tiêu đề như "Đồ uống:"
+          if (!text || text.endsWith(":") || /^(menu|thực đơn|đồ ăn|đồ uống|topping)$/i.test(text)) return;
+          if (!quan.cat && NOT_FOOD_RE.test(`${quan.name} ${text}`.normalize("NFC").toLowerCase())) return;
+          const isDrink = quan.cat === "douong" || DRINK_RE.test(text.toLowerCase());
+          if (isDrink === (type === "drink")) dishes.push({ text, quan });
+        });
+      });
+      return dishes;
+    }
+
+    const spinBox = document.getElementById("spinBox");
+    const spinEmoji = document.getElementById("spinEmoji");
+    const spinInfo = document.getElementById("spinInfo");
+    const btnAgain = document.getElementById("btnSpinAgain");
+    let spinTimer = null;
+    let spinType = "food";
+    let lastPick = "";
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function startSpin(type) {
+      clearTimeout(spinTimer);
+      spinType = type;
+      const isDrink = type === "drink";
+      const icons = isDrink ? ["🧋", "☕", "🍹", "🥤", "🍵"] : ["🍜", "🍚", "🥖", "🍗", "🍲"];
+      const dishes = getDishes(type);
+      document.getElementById("spinTitle").textContent = isDrink ? "Hôm nay uống gì?" : "Hôm nay ăn gì?";
+      spinInfo.textContent = "";
+      spinBox.classList.remove("done", "spinning");
+      openModal("spinModal");
+
+      if (!dishes.length) {
+        spinEmoji.textContent = "🤔";
+        document.getElementById("spinName").textContent = "Chưa có món phù hợp";
+        spinInfo.textContent = "Thử chọn phân khu khác hoặc đợi danh sách tải xong nhé.";
+        btnAgain.disabled = false;
+        return;
+      }
+
+      // Chọn trước kết quả, tránh trùng món vừa chọn
+      const others = dishes.filter((d) => d.text !== lastPick);
+      const result = pick(others.length ? others : dishes);
+      lastPick = result.text;
+      btnAgain.disabled = true;
+      spinBox.classList.add("spinning");
+
+      let step = 0;
+      const total = 28;
+      const current = () => document.getElementById("spinName");
+      current().textContent = "...";
+      const run = () => {
+        step++;
+        const span = document.createElement("span");
+        span.id = "spinName";
+        const d = step < total ? pick(dishes) : result;
+        span.textContent = `${d.text} · ${d.quan.name || "Không tên"}`;
+        current().replaceWith(span);
+        spinEmoji.textContent = icons[step % icons.length];
+        if (step < total) spinTimer = setTimeout(run, 60 + Math.pow(step / total, 3) * 320); // chậm dần
+        else showResult(result, isDrink);
+      };
+      run();
+    }
+
+    function showResult({ quan }, isDrink) {
+      spinBox.classList.remove("spinning");
+      spinBox.classList.add("done");
+      spinEmoji.textContent = isDrink ? "🧋" : "😋";
+      const phone = quan.phone ? `<br>📞 <a href="tel:${escapeHtml(quan.phone)}">${escapeHtml(quan.phone)}</a> <button type="button" class="secondary small" data-copy="${escapeHtml(quan.phone)}">📋 Copy</button>` : "";
+      spinInfo.innerHTML = `Admin chọn cho bạn tại <strong>${escapeHtml(quan.name || "Không tên")}</strong><br>📍 ${escapeHtml(quan.zone || "Khác")}${phone}`;
+      btnAgain.disabled = false;
+      dropConfetti();
+    }
+
+    function dropConfetti() {
+      for (let i = 0; i < 24; i++) {
+        const c = document.createElement("span");
+        c.className = "confetti";
+        c.textContent = pick(["🎉", "✨", "🎊", "🧡"]);
+        c.style.left = Math.random() * 95 + "vw";
+        c.style.animationDelay = Math.random() * 0.5 + "s";
+        c.onanimationend = () => c.remove();
+        document.body.appendChild(c);
+      }
+    }
+
+    document.getElementById("btnFood").onclick = () => startSpin("food");
+    document.getElementById("btnDrink").onclick = () => startSpin("drink");
+    btnAgain.onclick = () => startSpin(spinType);
+    document.getElementById("btnSpinClose").onclick = () => {
+      clearTimeout(spinTimer);
+      closeModal("spinModal");
+    };
+
+    /* ===== Quán mẫu để test (ID cố định nên bấm nhiều lần không bị trùng) ===== */
+    const SAMPLES = [
+      ["Cơm Tấm Cô Ba", "The Rainbow", "Cơm tấm sườn bì chả 40k\nCơm gà xối mỡ 38k\nTrà đá 3k", "com", ["som"]],
+      ["Bún Bò Huế O Lan", "The Origami", "Bún bò đặc biệt 50k\nBún giò heo 45k\nNước sâm 10k", "monnuoc", ["som", "ship"]],
+      ["Phở Bắc Gia Truyền", "The Beverly", "Phở tái nạm 50k\nPhở gà 45k\nSữa đậu nành 10k", "monnuoc", ["som"]],
+      ["Bánh Mì Góc Phố", "Glory Heights", "Bánh mì thịt nướng 22k\nBánh mì ốp la 20k\nCà phê sữa đá 18k", "anvat", ["som", "ship"]],
+      ["Trà Sữa Mây", "Manhattan", "Trà sữa trân châu 35k\nTrà đào cam sả 32k\nMatcha đá xay 45k", "douong", ["ship"]],
+      ["Cà Phê Sáng", "The Rainbow", "Bạc xỉu 25k\nCà phê đen 18k\nBánh flan 12k", "douong", ["som"]],
+      ["Ăn Vặt Nhà Mít", "The Origami", "Bánh tráng trộn 20k\nCá viên chiên 25k\nTrà tắc 12k", "anvat", ["khuya", "ship"]],
+      ["Lẩu Nướng 79", "The Beverly", "Lẩu Thái hải sản 199k\nBa chỉ nướng 89k\nCoca 15k", "anvat", ["khuya"]],
+      ["Sinh Tố Vườn Xanh", "Glory Heights", "Sinh tố bơ 35k\nNước ép cam 30k\nSữa chua trái cây 28k", "douong", ["ship"]],
+      ["Healthy Bowl", "Manhattan", "Salad ức gà 55k\nCơm gạo lứt cá hồi 75k\nNước ép cần tây 35k", "com", []],
+      ["Pet Shop Boss", "The Rainbow", "Hạt cho mèo 1kg 95k\nPate cho chó 25k", "thucung", []],
+      ["Vệ Sinh Nhà Sạch", "The Origami", "Dọn nhà theo giờ 70k/giờ\nVệ sinh máy lạnh 150k", "vesinh", []],
+      ["Thợ Sửa Tám", "The Beverly", "Sửa điện nước từ 100k\nThông nghẹt từ 200k", "suachua", ["khuya"]]
+    ];
+    const sampleRef = (i) => doc(db, "quan", "mau_" + (i + 1));
+
+    async function runSamples(btn, task) {
+      btn.disabled = true;
+      try { await task(); }
+      catch (e) { alert("Lỗi: " + e.message); }
+      btn.disabled = false;
+    }
+    document.getElementById("btnSeed").onclick = (ev) => {
+      if (!confirm("Nạp quán mẫu? Khách đang xem web cũng sẽ thấy.")) return;
+      runSamples(ev.target, () => Promise.all(SAMPLES.map(([name, zone, menu, cat, tags], i) =>
+        setDoc(sampleRef(i), {
+          name: name + " (Mẫu)", zone, menu, cat, tags,
+          phone: "0000 000 0" + String(i + 1).padStart(2, "0"),
+          createdAt: Date.now()
+        })
+      )));
+    };
+    document.getElementById("btnUnseed").onclick = (ev) => {
+      if (!confirm("Xóa toàn bộ quán mẫu?")) return;
+      runSamples(ev.target, () => Promise.all(SAMPLES.map((_, i) => deleteDoc(sampleRef(i)))));
+    };
+
     document.querySelectorAll(".tab").forEach((t) => {
       t.onclick = () => {
         document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
         t.classList.add("active");
         currentTab = t.dataset.tab;
+        render();
+      };
+    });
+    function renderCats() {
+      if (currentCat && !findCat(currentCat)) currentCat = "";
+      const all = [{ key: "", icon: "🏠", name: "Tất cả" }, ...cats];
+      document.getElementById("catBar").innerHTML = all.map((c) =>
+        `<button type="button" class="chip ${c.key === currentCat ? "active" : ""}" data-cat="${escapeHtml(c.key)}"><b>${escapeHtml(c.icon)}</b>${escapeHtml(c.name)}</button>`
+      ).join("");
+      const sel = document.getElementById("fCat");
+      const old = sel.value;
+      sel.innerHTML = `<option value="">Chọn danh mục *</option>` + cats.map((c) =>
+        `<option value="${escapeHtml(c.key)}">${escapeHtml(c.icon + " " + c.name)}</option>`).join("");
+      sel.value = findCat(old) ? old : "";
+    }
+    renderCats();
+    // Đo chiều cao tiêu đề để thanh ghim nằm sát ngay bên dưới
+    const headerEl = document.querySelector("header");
+    const setHeaderH = () => document.documentElement.style.setProperty("--header-h", headerEl.offsetHeight + "px");
+    setHeaderH();
+    window.addEventListener("resize", setHeaderH);
+    document.getElementById("catBar").onclick = (ev) => {
+      const chip = ev.target.closest(".chip");
+      if (!chip) return;
+      currentCat = chip.dataset.cat;
+      // Đổi trạng thái tại chỗ để thanh cuộn không bị nhảy về đầu
+      document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === chip));
+      render();
+    };
+
+    onSnapshot(doc(db, "settings", "categories"), (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().list)) { cats = snap.data().list; renderCats(); render(); }
+    }, (err) => console.warn(err));
+    onSnapshot(doc(db, "settings", "featured"), (snap) => {
+      featured = snap.exists() ? snap.data() : {};
+      render();
+    }, (err) => console.warn(err));
+
+    // Admin: chọn quán Kim cương / Vàng / Bạc
+    document.getElementById("btnOpenFeat").onclick = () => {
+      TIERS.forEach(([key]) => {
+        const sel = document.getElementById("sel-" + key);
+        sel.innerHTML = `<option value="">(Không chọn)</option>` + allQuan.map((q) =>
+          `<option value="${escapeHtml(q.id)}">${escapeHtml(q.name || "Không tên")}</option>`).join("");
+        sel.value = allQuan.some((q) => q.id === featured[key]) ? featured[key] : "";
+      });
+      document.getElementById("featErr").textContent = "";
+      openModal("featModal");
+    };
+    document.getElementById("btnSaveFeat").onclick = async () => {
+      const data = Object.fromEntries(TIERS.map(([key]) => [key, document.getElementById("sel-" + key).value]));
+      const chosen = Object.values(data).filter(Boolean);
+      const err = document.getElementById("featErr");
+      if (new Set(chosen).size !== chosen.length) { err.textContent = "Mỗi quán chỉ được một hạng."; return; }
+      try { await setDoc(doc(db, "settings", "featured"), data); closeModal("featModal"); }
+      catch (e) { err.textContent = "Lỗi lưu: " + e.message; }
+    };
+
+    // Admin: sửa, thêm, xóa danh mục
+    function addCatRow(c) {
+      const row = document.createElement("div");
+      row.className = "cat-row";
+      row.dataset.key = c.key;
+      row.innerHTML = `<input class="c-icon" maxlength="4" aria-label="Biểu tượng"><input class="c-name" placeholder="Tên mục" aria-label="Tên mục"><label><input type="checkbox">Random</label><button type="button" class="danger small" aria-label="Xóa mục">✕</button>`;
+      row.querySelector(".c-icon").value = c.icon;
+      row.querySelector(".c-name").value = c.name;
+      row.querySelector("[type=checkbox]").checked = c.random;
+      row.querySelector("button").onclick = () => row.remove();
+      document.getElementById("catRows").appendChild(row);
+    }
+    document.getElementById("btnOpenCats").onclick = () => {
+      document.getElementById("catRows").innerHTML = "";
+      cats.forEach(addCatRow);
+      document.getElementById("catErr").textContent = "";
+      openModal("catModal");
+    };
+    document.getElementById("btnAddCat").onclick = () => addCatRow({ key: "c" + Date.now(), icon: "🍽️", name: "", random: false });
+    document.getElementById("btnSaveCats").onclick = async () => {
+      const list = [...document.querySelectorAll(".cat-row")].map((row) => ({
+        key: row.dataset.key,
+        icon: row.querySelector(".c-icon").value.trim(),
+        name: row.querySelector(".c-name").value.trim(),
+        random: row.querySelector("[type=checkbox]").checked
+      }));
+      const err = document.getElementById("catErr");
+      if (list.some((c) => !c.name)) { err.textContent = "Mục nào cũng cần có tên."; return; }
+      try { await setDoc(doc(db, "settings", "categories"), { list }); closeModal("catModal"); }
+      catch (e) { err.textContent = "Lỗi lưu: " + e.message; }
+    };
+    document.querySelectorAll(".tagchip").forEach((c) => {
+      c.onclick = () => {
+        const t = c.dataset.tag;
+        // Chỉ bật một bộ lọc; bấm lại nút đang bật để tắt
+        const turnOn = !activeTags.has(t);
+        activeTags.clear();
+        if (turnOn) activeTags.add(t);
+        document.querySelectorAll(".tagchip").forEach((x) => {
+          const on = activeTags.has(x.dataset.tag);
+          x.classList.toggle("active", on);
+          x.setAttribute("aria-pressed", on);
+        });
         render();
       };
     });
@@ -579,6 +1006,8 @@
       document.getElementById("formTitle").textContent = "Thêm quán mới";
       document.getElementById("editId").value = "";
       document.getElementById("fName").value = "";
+      document.getElementById("fCat").value = "";
+      setFormTags();
       document.getElementById("fPhone").value = "";
       document.getElementById("fMenu").value = "";
       document.getElementById("formErr").textContent = "";
@@ -586,9 +1015,11 @@
     };
     document.getElementById("btnSuggest").onclick = () => {
       formMode = "suggest";
-      document.getElementById("formTitle").textContent = "Đăng ký quán của bạn (chờ Admin duyệt)";
+      document.getElementById("formTitle").textContent = "Đăng ký quán / dịch vụ (chờ Admin duyệt)";
       document.getElementById("editId").value = "";
       document.getElementById("fName").value = "";
+      document.getElementById("fCat").value = "";
+      setFormTags();
       document.getElementById("fPhone").value = "";
       document.getElementById("fMenu").value = "";
       document.getElementById("formErr").textContent = "";
@@ -601,6 +1032,8 @@
       document.getElementById("formTitle").textContent = "Sửa thông tin quán";
       document.getElementById("editId").value = id;
       document.getElementById("fName").value = item.name || "";
+      document.getElementById("fCat").value = item.cat || "";
+      setFormTags(item.tags);
       document.getElementById("fZone").value = item.zone || "Khác";
       document.getElementById("fPhone").value = item.phone || "";
       document.getElementById("fMenu").value = item.menu || "";
@@ -610,6 +1043,8 @@
     document.getElementById("btnSaveQuan").onclick = async () => {
       const name = document.getElementById("fName").value.trim();
       const zone = document.getElementById("fZone").value;
+      const cat = document.getElementById("fCat").value;
+      const tags = [...document.querySelectorAll(".f-tag:checked")].map((x) => x.value);
       const phone = document.getElementById("fPhone").value.trim();
       const menu = document.getElementById("fMenu").value.trim();
       const editId = document.getElementById("editId").value;
@@ -618,14 +1053,18 @@
         document.getElementById("formErr").textContent = "Vui lòng nhập tên quán!";
         return;
       }
+      if (!cat) {
+        document.getElementById("formErr").textContent = "Vui lòng chọn danh mục!";
+        return;
+      }
       try {
         if (formMode === "suggest") {
-          await addDoc(collection(db, "choduyet"), { name, zone, phone, menu, createdAt: Date.now() });
+          await addDoc(collection(db, "choduyet"), { name, cat, tags, zone, phone, menu, createdAt: Date.now() });
           alert("Đã gửi thông tin đăng ký quán! Chờ Admin duyệt nhé.");
         } else if (editId) {
-          await updateDoc(doc(db, "quan", editId), { name, zone, phone, menu });
+          await updateDoc(doc(db, "quan", editId), { name, cat, tags, zone, phone, menu });
         } else {
-          await addDoc(collection(db, "quan"), { name, zone, phone, menu, createdAt: Date.now() });
+          await addDoc(collection(db, "quan"), { name, cat, tags, zone, phone, menu, createdAt: Date.now() });
         }
         closeModal("formModal");
       } catch (e) {
