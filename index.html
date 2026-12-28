@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Grand Park Food — Đặt đồ ăn Vinhomes Grand Park</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <meta name="theme-color" content="#ea580c" />
   <style>
     :root {
       --bg: #f6f7fb;
@@ -268,11 +271,10 @@
     let pendingQuan = [];
     let currentTab = "all";
     let isAdmin = false;
-    let formMode = "admin"; // "admin" | "suggest"
+    let formMode = "admin";
     let brandConfig = { ...DEFAULT_BRAND };
     let pendingLogoDataUrl = "";
 
-    // Áp dụng cấu hình tên & logo
     function applyBrand(cfg) {
       brandConfig = {
         name: (cfg?.name || DEFAULT_BRAND.name).trim(),
@@ -310,14 +312,12 @@
       applyBrand(DEFAULT_BRAND);
     }
 
-    // Đồng bộ cấu hình thương hiệu realtime từ Firestore
     onSnapshot(doc(db, "settings", "brand"), (snap) => {
       if (snap.exists()) applyBrand(snap.data());
     }, (err) => {
       console.warn("Brand snapshot warning:", err);
     });
 
-    // Yêu thích lưu trên thiết bị (localStorage)
     const FAV_KEY = "gp_food_favs";
     const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
     const toggleFav = (id) => {
@@ -331,11 +331,9 @@
     };
     document.getElementById("favCount").textContent = getFavs().length;
 
-    // Modal helpers
     window.closeModal = (id) => { document.getElementById(id).style.display = "none"; };
     const openModal = (id) => { document.getElementById(id).style.display = "flex"; };
 
-    // Bộ đếm người đang online (có độ trễ nhẹ 30 giây cập nhật 1 lần)
     const SESSION_KEY = "gp_session_id";
     let sessionId = localStorage.getItem(SESSION_KEY);
     if (!sessionId) {
@@ -362,13 +360,11 @@
       document.getElementById("onlineCount").textContent = Math.max(1, count);
     });
 
-    // Lắng nghe danh sách quán
     onSnapshot(collection(db, "quan"), (snap) => {
       allQuan = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       render();
     });
 
-    // Lắng nghe quán chờ duyệt (chỉ khi Admin đăng nhập)
     let unsubPending = null;
     onAuthStateChanged(auth, (user) => {
       isAdmin = !!(user && user.email === ADMIN_EMAIL);
@@ -392,7 +388,6 @@
       render();
     });
 
-    // Render danh sách
     function render() {
       const container = document.getElementById("listContainer");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -476,7 +471,6 @@
       }[s]));
     }
 
-    // Tabs & Filter
     document.querySelectorAll(".tab").forEach((t) => {
       t.onclick = () => {
         document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
@@ -488,7 +482,6 @@
     document.getElementById("searchInput").oninput = render;
     document.getElementById("zoneFilter").onchange = render;
 
-    // Auth: bấm 5 lần liên tiếp vào logo tròn mới mở modal đăng nhập
     let logoTapCount = 0;
     let logoTapTimer = null;
     document.getElementById("btnAuth").onclick = () => {
@@ -516,7 +509,6 @@
       }
     };
 
-    // Cài đặt tên & logo (Admin)
     const bLogoUrlInput = document.getElementById("bLogoUrl");
     const bLogoFileInput = document.getElementById("bLogoFile");
     const bPreviewImg = document.getElementById("bPreviewImg");
@@ -583,7 +575,6 @@
       }
     };
 
-    // Thêm / Đăng ký / Sửa
     document.getElementById("btnOpenAdd").onclick = () => {
       formMode = "admin";
       document.getElementById("formTitle").textContent = "Thêm quán mới";
@@ -642,6 +633,12 @@
         document.getElementById("formErr").textContent = "Lỗi lưu dữ liệu: " + e.message;
       }
     };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
