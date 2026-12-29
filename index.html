@@ -1299,7 +1299,7 @@
       dishBox.innerHTML = "";
       dishLines(document.getElementById("fMenu").value).forEach((line) => {
         const key = dishKey(line);
-        const row = document.createElement("label");
+        const row = document.createElement("div");
         row.style.cssText = "display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer";
         const name = document.createElement("span");
         name.style.flex = "1";
@@ -1317,7 +1317,29 @@
         pickText.textContent = formDishImages[key] ? "Đổi ảnh" : "📷 Thêm ảnh";
         pickText.style.cssText = "padding:6px 8px;background:#e5e7eb;border-radius:8px;white-space:nowrap";
         if (formDishImages[key]) row.appendChild(thumb(formDishImages[key]));
-        row.append(name, pickText, input);
+        pickText.onclick = () => input.click();
+        const priceRe = /\s*(\d+(?:[.,]\d+)*)\s*(k|đ|vnđ)(\/\S+)?\s*$/i;
+        const found = line.match(priceRe);
+        const price = document.createElement("input");
+        price.inputMode = "decimal";
+        price.placeholder = "Giá";
+        price.value = found ? found[1] : "";
+        price.style.cssText = "width:64px;font-size:16px;padding:6px";
+        price.onchange = () => {
+          const value = price.value.replace(/[^\d.,]/g, "");
+          const next = line.replace(priceRe, "") + (value ? " " + value + (found ? found[2] + (found[3] || "") : "k") : "");
+          const box = document.getElementById("fMenu");
+          const all = box.value.split("\n");
+          const at = all.findIndex((l) => l.trim() === line);
+          if (at < 0) return;
+          all[at] = next;
+          box.value = all.join("\n");
+          renderDishRows();
+        };
+        const unit = document.createElement("span");
+        unit.textContent = found ? found[2] : "k";
+        if (line.endsWith(":")) row.append(name);
+        else row.append(name, price, unit, pickText, input);
         dishBox.appendChild(row);
       });
     }
@@ -1433,7 +1455,7 @@
         err.textContent = problem;
         if (problem) return ev.preventDefault();
         const text = [
-          "ĐƠN ĐẶT MÓN - " + (item.name || ""),
+          "Mình muốn đặt đơn này:",
           ...picked.map((l) => cart[l] + " x " + l),
           total.textContent,
           "SĐT: " + phone.value.trim(),
@@ -1450,6 +1472,73 @@
       full.append(total, el("div", "font-size:13px;color:var(--red);margin-bottom:10px", "Lưu ý: phí ship có thể có hoặc không dựa vào số lượng đặt hàng, bạn iu nên hỏi quán trước nhé."), phone, tower, note, send, err, manual);
       openModal("menuModal");
     };
+
+    
+/* gp-bg: ảnh nền và nền động */
+    const BG = {
+      "": { name: "Mặc định" },
+      tet: { name: "🧧 Tết", css: "#fecaca,#fef3c7", items: ["🌼", "🧧", "🌸", "🎆"] },
+      trungthu: { name: "🏮 Trung thu", css: "#1e1b4b,#7c2d12", items: ["🏮", "🥮", "⭐", "🌕"] },
+      anhdao: { name: "🌸 Hoa anh đào", css: "#fbcfe8,#fdf2f8", items: ["🌸"] },
+      mua: { name: "🌧️ Mưa", css: "#94a3b8,#e2e8f0", items: [""] },
+      nang: { name: "☀️ Nắng đẹp", css: "#7dd3fc,#fef9c3", items: ["☀️", "🦋", "🌻"] },
+      toi: { name: "🌙 Trời tối", css: "#020617,#1e293b", items: ["✨", "⭐"] }
+    };
+    const style = document.createElement("style");
+    style.textContent = "#gpBg,#gpFx{position:fixed;inset:0;pointer-events:none}#gpBg{z-index:-1;background-size:cover;background-position:center}#gpFx{z-index:40;overflow:hidden}#gpFx span{position:absolute;top:-40px;opacity:.75;animation:gpFall linear infinite}#gpFx .rain{width:2px;height:22px;background:#3b82f6;opacity:.45}#gpFx .star{animation:gpBlink ease-in-out infinite alternate}@keyframes gpFall{to{transform:translate(30px,110vh) rotate(360deg)}}@keyframes gpBlink{from{opacity:.1}to{opacity:.9}}html{background:var(--bg)}body.gp-bg{background:transparent}body.gp-bg .stickybar{background:rgba(246,247,251,.92)}@media (prefers-reduced-motion:reduce){#gpFx{display:none}}";
+    document.head.appendChild(style);
+    const bgLayer = document.createElement("div");
+    bgLayer.id = "gpBg";
+    const fxLayer = document.createElement("div");
+    fxLayer.id = "gpFx";
+    document.body.append(bgLayer, fxLayer);
+    let bgSaved = { bg: "", bgImage: "" };
+    let bgDraft = "";
+    function applyBackground({ bg = "", bgImage = "" }) {
+      const preset = BG[bg] || BG[""];
+      bgLayer.style.backgroundImage = bgImage ? `url("${bgImage.replace(/["\\\n]/g, "")}")` : preset.css ? `linear-gradient(${preset.css})` : "none";
+      document.body.classList.toggle("gp-bg", !!(bgImage || preset.css));
+      fxLayer.innerHTML = "";
+      (preset.items ? Array.from({ length: bg === "mua" ? 40 : 16 }) : []).forEach((_, i) => {
+        const p = document.createElement("span");
+        p.textContent = preset.items[i % preset.items.length];
+        p.style.left = Math.random() * 96 + "vw";
+        p.style.fontSize = 14 + Math.random() * 12 + "px";
+        const time = bg === "mua" ? 0.8 + Math.random() * 0.6 : 7 + Math.random() * 8;
+        p.style.animationDuration = time + "s";
+        p.style.animationDelay = -Math.random() * time + "s";
+        if (bg === "mua") p.className = "rain";
+        if (bg === "toi") { p.className = "star"; p.style.top = Math.random() * 90 + "vh"; p.style.animationDuration = 1 + Math.random() * 2 + "s"; }
+        fxLayer.appendChild(p);
+      });
+    }
+    const bgForm = document.createElement("div");
+    bgForm.style.cssText = "display:flex;flex-direction:column;gap:8px";
+    bgForm.innerHTML = `<span class="field-label">Nền toàn bộ web</span><select id="bgPreset">${Object.entries(BG).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select><input type="text" id="bgUrl" placeholder="Dán link ảnh nền https://..."><input type="file" id="bgFile" accept="image/*"><button type="button" class="secondary small" id="bgClear">Gỡ ảnh nền</button>`;
+    document.getElementById("brandErr").before(bgForm);
+    const bgEl = (id) => document.getElementById(id);
+    bgEl("btnOpenBrand").addEventListener("click", () => {
+      bgDraft = bgSaved.bgImage || "";
+      bgEl("bgPreset").value = bgSaved.bg || "";
+      bgEl("bgUrl").value = bgDraft.startsWith("http") ? bgDraft : "";
+      bgEl("bgFile").value = "";
+    });
+    bgEl("bgUrl").oninput = (ev) => { bgDraft = ev.target.value.trim(); };
+    bgEl("bgFile").onchange = async (ev) => {
+      if (!ev.target.files[0]) return;
+      try { bgDraft = await compressImage(ev.target.files[0]); bgEl("bgUrl").value = ""; }
+      catch (e) { alert("Không đọc được ảnh nền này."); }
+    };
+    bgEl("bgClear").onclick = () => { bgDraft = ""; bgEl("bgUrl").value = ""; bgEl("bgFile").value = ""; };
+    bgEl("btnSaveBrand").addEventListener("click", async () => {
+      if (!bgEl("bName").value.trim()) return;
+      try { await setDoc(doc(db, "settings", "background"), { bg: bgEl("bgPreset").value, bgImage: bgDraft }); }
+      catch (e) { alert("Lỗi lưu nền: " + e.message); }
+    });
+    onSnapshot(doc(db, "settings", "background"), (snap) => {
+      bgSaved = snap.exists() ? snap.data() : { bg: "", bgImage: "" };
+      applyBackground(bgSaved);
+    }, (err) => console.warn(err));
 
     
 if ("serviceWorker" in navigator) {
