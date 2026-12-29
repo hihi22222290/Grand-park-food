@@ -918,6 +918,13 @@
       const phone = quan.phone ? `<br>${escapeHtml(quan.phone)}${contactButtons(quan.phone)}` : "";
       spinInfo.innerHTML = `Admin chọn cho bạn tại <strong>${escapeHtml(quan.name || "Không tên")}</strong><br>📍 ${escapeHtml(quan.zone || "Khác")}${phone}`;
       btnAgain.disabled = false;
+      /* gp-spin-menu */
+      const seeMenu = document.createElement("button");
+      seeMenu.type = "button";
+      seeMenu.textContent = "📖 Xem menu, đặt món";
+      seeMenu.style.cssText = "display:block;width:100%;margin-top:10px;padding:12px";
+      seeMenu.onclick = () => { closeModal("spinModal"); openMenu(quan); };
+      spinInfo.appendChild(seeMenu);
       dropConfetti();
     }
 
