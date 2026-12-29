@@ -1806,6 +1806,40 @@
       photos.textContent = e.code === "permission-denied" ? "Chưa tải được ảnh menu: Firestore chưa cấp quyền menuAnh." : "Chưa tải được ảnh menu: " + (e.code || e.message);
     }
   };
+
+  // Khung tải app (Android) / hướng dẫn ghim (iPhone)
+  {
+    const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k) => { try { localStorage.setItem(k, "1"); } catch (e) {} };
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua);
+    // Đang mở trong app hoặc từ icon đã ghim
+    const inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone || document.referrer.startsWith("android-app://");
+    if (inApp) set("gp_app_done");
+    if (!inApp && !get("gp_app_done") && (ios || /Android/.test(ua))) {
+      const box = make("div", "background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px");
+      box.appendChild(make("div", "font-weight:700;margin-bottom:8px", ios ? "iPhone chưa hỗ trợ app, bạn dùng web nhé. Bấm nút Chia sẻ rồi chọn “Thêm vào MH chính” để ghim ra màn hình." : "Tải app Grand Park Food cho Android"));
+      const hide = () => { set("gp_app_done"); box.remove(); };
+      const row = make("div", "display:flex;gap:8px;align-items:center");
+      if (!ios) {
+        const get_ = make("a", "padding:9px 14px;border-radius:8px;background:var(--primary);color:#fff;font-weight:700;text-decoration:none", "⬇️ Tải app");
+        get_.href = "https://github.com/hihi22222290/Grand-park-food/releases/latest/download/GP_Food.apk";
+        get_.onclick = () => {
+          set("gp_app_done");
+          box.textContent = "✅ Đang tải. Mở file GP_Food.apk để cài.";
+          setTimeout(() => box.remove(), 8000);
+        };
+        row.appendChild(get_);
+      }
+      const done = make("button", "", ios ? "Đã hiểu" : "Đã cài rồi");
+      done.type = "button";
+      done.className = "secondary small";
+      done.onclick = hide;
+      row.appendChild(done);
+      box.appendChild(row);
+      document.querySelector(".picker").before(box);
+    }
+  }
 }
 
     if ("serviceWorker" in navigator) {
