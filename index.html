@@ -449,6 +449,9 @@
       { key: "monnuoc", icon: "🍜", name: "Món nước", random: true },
       { key: "douong", icon: "🧋", name: "Nước uống", random: true },
       { key: "anvat", icon: "🍢", name: "Ăn vặt", random: true },
+      { key: "banhngot", icon: "🍰", name: "Bánh ngọt", random: true },
+      { key: "traicay", icon: "🍉", name: "Trái cây", random: true },
+      { key: "dochay", icon: "🥗", name: "Đồ chay", random: true },
       { key: "thucung", icon: "🐶", name: "Thức ăn thú cưng", random: false },
       { key: "vesinh", icon: "🧹", name: "Dịch vụ vệ sinh", random: false },
       { key: "suachua", icon: "🔧", name: "Dịch vụ sửa chữa", random: false }
@@ -596,7 +599,7 @@
       // Lọc theo nút đang bật
       if (currentTab !== "pending") list = list.filter((item) => [...activeTags].every((t) => item.tags?.includes(t)));
       // Kim cương, Vàng, Bạc đứng đầu
-      const rank = (item) => { const i = tierOf(item.id); return i < 0 ? TIERS.length : i; };
+      const rank = (item) => { const i = tierOf(item.id); /* gp-open-first */ return i >= 0 ? i : TIERS.length + (isOpen(item.openTime, item.closeTime) === false ? 1 : 0); };
       if (currentTab !== "pending") list = [...list].sort((a, b) => rank(a) - rank(b));
 
       if (!list.length) {
@@ -807,7 +810,9 @@
     function getDishes(type) {
       const zone = document.getElementById("zoneFilter").value;
       const dishes = [];
-      allQuan.filter((q) => (!zone || q.zone === zone) && (!q.cat || findCat(q.cat)?.random) && isOpen(q.openTime, q.closeTime) !== false).forEach((quan) => {
+      allQuan.filter((q) => (!zone || q.zone === zone) && (!q.cat || ["anvat", "banhngot", "traicay", "dochay"].includes(q.cat) || findCat(q.cat)?.random) && isOpen(q.openTime, q.closeTime) !== false).forEach((quan) => {
+        /* gp-random: quán chỉ có ảnh menu vẫn được chọn */
+        if (quan.cat && !String(quan.menu || "").trim() && (quan.cat === "douong") === (type === "drink")) dishes.push({ text: findCat(quan.cat)?.name || "Xem menu", quan });
         String(quan.menu || "").split("\n").forEach((line) => {
           const text = line.normalize("NFC").replace(/^[\s\-–•*+.\d)]*(?=\p{L}|7up)/u, "").trim();
           // Bỏ dòng trống và dòng tiêu đề như "Đồ uống:"
@@ -1016,7 +1021,7 @@
     };
 
     onSnapshot(doc(db, "settings", "categories"), (snap) => {
-      if (snap.exists() && Array.isArray(snap.data().list)) { cats = snap.data().list; renderCats(); render(); }
+      if (snap.exists() && Array.isArray(snap.data().list)) { const saved = snap.data().list; cats = snap.data().v ? saved : [...saved, ...cats.filter((c) => ["banhngot", "traicay", "dochay"].includes(c.key) && !saved.some((s) => s.key === c.key || s.name.toLowerCase() === c.name.toLowerCase()))]; renderCats(); render(); }
     }, (err) => console.warn(err));
     onSnapshot(doc(db, "settings", "featured"), (snap) => {
       featured = snap.exists() ? snap.data() : {};
@@ -1071,7 +1076,7 @@
       }));
       const err = document.getElementById("catErr");
       if (list.some((c) => !c.name)) { err.textContent = "Mục nào cũng cần có tên."; return; }
-      try { await setDoc(doc(db, "settings", "categories"), { list }); closeModal("catModal"); }
+      try { await setDoc(doc(db, "settings", "categories"), { list, v: 2 }); closeModal("catModal"); }
       catch (e) { err.textContent = "Lỗi lưu: " + e.message; }
     };
     document.querySelectorAll(".tagchip").forEach((c) => {
@@ -1256,7 +1261,8 @@
         } else if (editId) {
           await updateDoc(doc(db, "quan", editId), { ...extra, name, cat, tags, zone, phone, menu });
         } else {
-          await addDoc(collection(db, "quan"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
+          const ref = await addDoc(collection(db, "quan"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
+          await window.gpSaveMenu?.(ref.id);
         }
         closeModal("formModal");
       } catch (e) {
@@ -1541,7 +1547,235 @@
     }, (err) => console.warn(err));
 
     
-if ("serviceWorker" in navigator) {
+
+/* gp-menuanh: ảnh menu + đặt món bằng chữ */
+{
+  const fs = () => import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  const loadImages = async (id) => {
+    const { getDoc } = await fs();
+    const snap = await getDoc(doc(db, "menuAnh", id));
+    return snap.exists() ? snap.data().images || [] : [];
+  };
+  const make = (tag, css = "", text = "") => {
+    const n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text;
+    return n;
+  };
+  const resize = async (file) => {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      let side = 2000, quality = 0.8, out = "";
+      do {
+        const k = Math.min(1, side / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL("image/jpeg", quality);
+        side *= 0.85;
+        quality = Math.max(0.6, quality - 0.05);
+      } while (out.length > 300000);
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  };
+
+  // Admin: khung ảnh menu trong form "Sửa"
+  const panel = make("div", "display:none;flex-direction:column;gap:8px");
+  document.getElementById("formErr").before(panel);
+  let token = 0;
+  const hint = make("div", "font-size:13px;font-weight:600;color:var(--primary)");
+  document.getElementById("fMenu").before(hint);
+  const setHint = (admin) => {
+    hint.textContent = admin ? "Nhập menu tay nếu bạn không có ảnh menu. Có ảnh thì tải ảnh menu ở bên dưới." : "Nhập menu tay, mỗi món 1 dòng.";
+  };
+  let pending = [];
+  window.gpSaveMenu = async (id) => {
+    if (!pending.length) return;
+    try { await setDoc(doc(db, "menuAnh", id), { images: pending }); }
+    catch (e) { alert("Đã lưu quán nhưng chưa lưu được ảnh menu: " + (e.code || e.message)); }
+    pending = [];
+  };
+  const showPanel = async (id) => {
+    const mine = ++token;
+    panel.style.display = "flex";
+    panel.textContent = "Đang tải ảnh menu...";
+    let images;
+    try { images = id ? await loadImages(id) : []; }
+    catch (e) { if (mine === token) panel.textContent = "Không tải được ảnh menu: " + e.message; return; }
+    if (mine !== token) return;
+    const draw = (status = "") => {
+      panel.textContent = "";
+      panel.appendChild(make("b", "font-size:13px", `Ảnh menu (${images.length}/3)${id ? ", tự lưu ngay" : ", lưu cùng quán"}`));
+      images.forEach((src, i) => {
+        const row = make("div", "display:flex;gap:8px;align-items:center");
+        const img = make("img", "width:72px;height:72px;object-fit:cover;border-radius:8px");
+        img.src = src;
+        const del = make("button", "", "Xóa ảnh");
+        del.type = "button";
+        del.className = "danger small";
+        del.onclick = () => save(images.filter((_, j) => j !== i));
+        row.append(img, del);
+        panel.appendChild(row);
+      });
+      if (images.length < 3) {
+        const input = make("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.multiple = true;
+        input.onchange = async () => {
+          const files = [...input.files].slice(0, 3 - images.length);
+          input.disabled = true;
+          try {
+            const added = [];
+            for (const f of files) added.push(await resize(f));
+            await save([...images, ...added]);
+          } catch (e) { draw("Không đọc được ảnh này."); }
+        };
+        panel.appendChild(input);
+      }
+      panel.appendChild(make("div", "font-size:12px", status));
+    };
+    const save = async (next) => {
+      try {
+        if (id) await setDoc(doc(db, "menuAnh", id), { images: next });
+        else pending = next;
+        images = next;
+        if (mine === token) draw(id ? "✅ Đã lưu" : "Bấm Lưu để lưu quán và ảnh.");
+      } catch (e) { if (mine === token) draw("Lỗi lưu: " + e.message); }
+    };
+    draw();
+  };
+  const hidePanel = () => { token++; panel.style.display = "none"; };
+  const oldEdit = openEdit;
+  openEdit = (id) => {
+    if (!allQuan.some((q) => q.id === id)) return;
+    oldEdit(id);
+    setHint(true);
+    showPanel(id);
+  };
+  document.getElementById("btnOpenAdd").addEventListener("click", () => { pending = []; setHint(true); showPanel(""); });
+  document.getElementById("btnSuggest").addEventListener("click", () => { pending = []; setHint(false); hidePanel(); });
+
+  // Khách: khung menu to (ảnh hoặc chữ) + 3 ô nhỏ
+  const drafts = {};
+  let viewing = "";
+  openMenu = async (item) => {
+    viewing = item.id;
+    document.getElementById("menuTitle").textContent = item.name || "Thực đơn";
+    const full = document.getElementById("menuFull");
+    const modal = full.parentElement;
+    modal.style.cssText = "height:92vh;max-height:92vh;padding:12px;gap:8px";
+    modal.querySelector(":scope > button").style.display = "none";
+    full.textContent = "";
+    full.style.cssText = "flex:1 0 auto;height:0;min-height:430px;display:flex;flex-direction:column;gap:6px;white-space:normal";
+
+    const tabs = make("div", "display:flex;gap:6px");
+    const view = make("div", "flex:1;min-height:180px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--border);border-radius:10px;padding:6px");
+    const photos = make("div", "display:flex;flex-direction:column;gap:8px", "Đang tải ảnh menu...");
+    const textMenu = make("div", "display:none");
+    const lines = dishLines(item.menu);
+    if (!lines.length) textMenu.textContent = "Chưa có thực đơn chữ.";
+    lines.forEach((line) => {
+      const row = make("div", "display:flex;align-items:center;gap:8px;padding:4px 0");
+      const src = item.dishImages?.[dishKey(line)];
+      if (src) row.appendChild(thumb(src));
+      row.appendChild(make("span", "", line));
+      textMenu.appendChild(row);
+    });
+    view.append(photos, textMenu);
+
+    const tab = (label, showText) => {
+      const b = make("button", "flex:1;padding:7px", label);
+      b.type = "button";
+      b.onclick = () => show(showText);
+      tabs.appendChild(b);
+      return b;
+    };
+    const tabPhoto = tab("🖼️ Menu ảnh", false);
+    const tabText = tab("📝 Menu chữ", true);
+    const show = (showText) => {
+      photos.style.display = showText ? "none" : "flex";
+      textMenu.style.display = showText ? "block" : "none";
+      tabPhoto.className = showText ? "secondary" : "";
+      tabText.className = showText ? "" : "secondary";
+      view.scrollTop = 0;
+    };
+    show(false);
+    full.append(tabs, view);
+    if (isOpen(item.openTime, item.closeTime) === false) full.appendChild(make("div", "color:var(--red);font-weight:700;font-size:13px", "Quán đang đóng cửa."));
+
+    const field = (parent, tag, placeholder, value, onInput) => {
+      const n = make(tag, "width:100%;min-width:0;font-size:16px;padding:6px 10px");
+      n.placeholder = placeholder;
+      n.value = value;
+      n.oninput = () => onInput(n.value);
+      parent.appendChild(n);
+      return n;
+    };
+    const load = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    const keep = (k) => (v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const two = make("div", "display:flex;gap:6px");
+    full.appendChild(two);
+    const phone = field(two, "input", "SĐT *", load("gp_phone"), keep("gp_phone"));
+    phone.type = "tel";
+    const tower = field(two, "input", "Tòa, phòng *", load("gp_tower"), keep("gp_tower"));
+    const order = field(full, "textarea", "Bạn muốn đặt gì? *", drafts[item.id] || "", (v) => { drafts[item.id] = v; });
+    order.rows = 2;
+    order.style.resize = "none";
+    full.appendChild(make("div", "font-size:11px;color:var(--red)", "Phí ship tùy số lượng, bạn iu hỏi quán trước nhé."));
+
+    const digits = (String(item.phone || "").match(/\+?\d[\d .\-]{7,}\d/)?.[0] || "").replace(/\D/g, "").replace(/^84/, "0");
+    const err = make("div", "color:var(--red);font-size:12px");
+    const manual = make("textarea", "width:100%;display:none;font-size:12px");
+    manual.rows = 2;
+    manual.readOnly = true;
+    const actions = make("div", "display:flex;gap:6px");
+    const send = make("a", "flex:1;text-align:center;padding:10px;border-radius:8px;background:#0068ff;color:#fff;font-weight:800;text-decoration:none;font-size:14px", "Copy đơn, mở Zalo");
+    send.href = "https://zalo.me/" + digits;
+    send.target = "_blank";
+    send.rel = "noopener";
+    send.onclick = (ev) => {
+      const problem = !digits ? "Quán chưa có số Zalo."
+        : phone.value.replace(/\D/g, "").length < 9 ? "Nhập số điện thoại của bạn."
+        : !tower.value.trim() ? "Nhập số tòa của bạn."
+        : !order.value.trim() ? "Nhập món bạn muốn đặt." : "";
+      err.textContent = problem;
+      if (problem) return ev.preventDefault();
+      manual.value = ["Mình muốn đặt:", order.value.trim(), "SĐT: " + phone.value.trim(), "Tòa: " + tower.value.trim()].join("\n");
+      manual.style.display = "block";
+      copyText(manual.value);
+      err.textContent = "Đã copy. Trong Zalo, nhấn giữ ô chat, chọn Dán.";
+    };
+    const close = make("button", "", "Đóng");
+    close.type = "button";
+    close.className = "secondary";
+    close.onclick = () => closeModal("menuModal");
+    actions.append(send, close);
+    full.append(actions, err, manual);
+    openModal("menuModal");
+
+    try {
+      const images = await loadImages(item.id);
+      if (viewing !== item.id || !photos.isConnected) return;
+      if (!images.length) { photos.textContent = "Quán chưa có ảnh menu."; show(true); return; }
+      photos.textContent = "";
+      images.forEach((src) => {
+        const img = make("img", "width:100%;border-radius:8px");
+        img.src = src;
+        img.alt = "Ảnh menu";
+        photos.appendChild(img);
+      });
+    } catch (e) {
+      photos.textContent = e.code === "permission-denied" ? "Chưa tải được ảnh menu: Firestore chưa cấp quyền menuAnh." : "Chưa tải được ảnh menu: " + (e.code || e.message);
+    }
+  };
+}
+
+    if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
