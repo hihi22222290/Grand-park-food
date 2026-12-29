@@ -618,7 +618,7 @@
           <div class="shot ${item.image ? "" : "noimg"}">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name || "")}" loading="lazy">` : isAdmin && currentTab !== "pending" ? `<button type="button" class="secondary small" data-edit="${item.id}">📷 Thêm ảnh, Best seller</button>` : escapeHtml(cat?.icon || "🍽️")}${item.badge ? `<span class="best">${escapeHtml(item.badge)}</span>` : ""}</div>
           ${tier ? `<span class="tier-badge">${tier[1].replace(" ", " Đề xuất ")}</span>` : ""}
           <div class="card-head">
-            <h4 class="card-title">${escapeHtml(item.name || "Không tên")}</h4>
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">${item.logo ? `<img src="${escapeHtml(item.logo)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0">` : ""}<h4 class="card-title">${escapeHtml(item.name || "Không tên")}</h4></div>
             <span class="zone-tag">${escapeHtml(item.zone || "Khác")}</span>
           </div>
           ${cat ? `<div style="font-size:12px;font-weight:600;">${escapeHtml(cat.icon + " " + cat.name)}</div>` : ""}
@@ -662,8 +662,9 @@
         btn.onclick = async () => {
           const item = pendingQuan.find((x) => x.id === btn.dataset.approve);
           if (!item) return;
-          const { id, ...data } = item;
-          await addDoc(collection(db, "quan"), data);
+          const { id, menuImages, ...data } = item;
+          const added = await addDoc(collection(db, "quan"), data);
+          if (menuImages?.length) await setDoc(doc(db, "menuAnh", added.id), { images: menuImages });
           await deleteDoc(doc(db, "choduyet", id));
         }
       );
@@ -754,7 +755,7 @@
       openTime: document.getElementById("fOpen").value,
       closeTime: document.getElementById("fClose").value,
       badge: document.getElementById("fBadge").value.trim(),
-      image: formImage, dishImages: currentDishImages()
+      image: formImage, dishImages: currentDishImages(), /* gp-logo */ logo: window.gpLogo?.() || ""
     });
     // Thu nhỏ ảnh trước khi lưu để web nhẹ và không vượt giới hạn Firestore
     async function compressImage(file) {
@@ -1263,7 +1264,7 @@
       }
       try {
         if (formMode === "suggest") {
-          await addDoc(collection(db, "choduyet"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
+          await addDoc(collection(db, "choduyet"), { ...(window.gpPending?.() || {}), ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
           alert("Đã gửi thông tin đăng ký quán! Chờ Admin duyệt nhé.");
         } else if (editId) {
           await updateDoc(doc(db, "quan", editId), { ...extra, name, cat, tags, zone, phone, menu });
@@ -1569,7 +1570,7 @@
     n.textContent = text;
     return n;
   };
-  const resize = async (file) => {
+  const resize = async (file, max = 300000) => {
     const url = URL.createObjectURL(file);
     try {
       const img = new Image();
@@ -1585,7 +1586,7 @@
         out = c.toDataURL("image/jpeg", quality);
         side *= 0.85;
         quality = Math.max(0.6, quality - 0.05);
-      } while (out.length > 300000);
+      } while (out.length > max);
       return out;
     } finally { URL.revokeObjectURL(url); }
   };
@@ -1594,10 +1595,32 @@
   const panel = make("div", "display:none;flex-direction:column;gap:8px");
   document.getElementById("formErr").before(panel);
   let token = 0;
+  let logo = "";
+  window.gpLogo = () => logo;
+  window.gpPending = () => (pending.length ? { menuImages: pending } : {});
+  const logoRow = make("div", "display:flex;align-items:center;gap:10px");
+  const logoView = make("img", "width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0");
+  const logoInput = make("input", "flex:1;min-width:0");
+  logoInput.type = "file";
+  logoInput.accept = "image/*";
+  const setLogo = (src = "") => {
+    logo = src;
+    logoInput.value = "";
+    if (src) logoView.src = src; else logoView.removeAttribute("src");
+    logoView.style.display = src ? "block" : "none";
+  };
+  logoInput.onchange = async () => {
+    if (!logoInput.files[0]) return;
+    try { setLogo(await smallImage(logoInput.files[0])); }
+    catch (e) { document.getElementById("formErr").textContent = "Không đọc được logo này."; }
+  };
+  logoRow.append(logoView, logoInput);
+  document.getElementById("fName").before(make("span", "font-size:12px;font-weight:600", "Logo quán (hiện hình tròn trước tên quán)"), logoRow);
+  setLogo("");
   const hint = make("div", "font-size:13px;font-weight:600;color:var(--primary)");
   document.getElementById("fMenu").before(hint);
   const setHint = (admin) => {
-    hint.textContent = admin ? "Nhập menu tay nếu bạn không có ảnh menu. Có ảnh thì tải ảnh menu ở bên dưới." : "Nhập menu tay, mỗi món 1 dòng.";
+    hint.textContent = "Nhập menu tay nếu bạn không có ảnh menu. Có ảnh thì tải ảnh menu ở bên dưới.";
   };
   let pending = [];
   window.gpSaveMenu = async (id) => {
@@ -1638,9 +1661,11 @@
           input.disabled = true;
           try {
             const added = [];
-            for (const f of files) added.push(await resize(f));
+            document.getElementById("btnSaveQuan").disabled = true;
+            for (const f of files) added.push(await resize(f, id ? 300000 : 220000));
             await save([...images, ...added]);
           } catch (e) { draw("Không đọc được ảnh này."); }
+          document.getElementById("btnSaveQuan").disabled = false;
         };
         panel.appendChild(input);
       }
@@ -1662,10 +1687,11 @@
     if (!allQuan.some((q) => q.id === id)) return;
     oldEdit(id);
     setHint(true);
+    setLogo(allQuan.find((q) => q.id === id).logo);
     showPanel(id);
   };
-  document.getElementById("btnOpenAdd").addEventListener("click", () => { pending = []; setHint(true); showPanel(""); });
-  document.getElementById("btnSuggest").addEventListener("click", () => { pending = []; setHint(false); hidePanel(); });
+  document.getElementById("btnOpenAdd").addEventListener("click", () => { pending = []; setHint(true); setLogo(""); showPanel(""); });
+  document.getElementById("btnSuggest").addEventListener("click", () => { pending = []; setHint(false); setLogo(""); showPanel(""); });
 
   // Khách: khung menu to (ảnh hoặc chữ) + 3 ô nhỏ
   const drafts = {};
@@ -1766,7 +1792,7 @@
     openModal("menuModal");
 
     try {
-      const images = await loadImages(item.id);
+      const images = item.menuImages || await loadImages(item.id);
       if (viewing !== item.id || !photos.isConnected) return;
       if (!images.length) { photos.textContent = "Quán chưa có ảnh menu."; show(true); return; }
       photos.textContent = "";
