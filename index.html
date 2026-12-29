@@ -1485,7 +1485,7 @@
       toi: { name: "🌙 Trời tối", css: "#020617,#1e293b", items: ["✨", "⭐"] }
     };
     const style = document.createElement("style");
-    style.textContent = "#gpBg,#gpFx{position:fixed;inset:0;pointer-events:none}#gpBg{z-index:-1;background-size:cover;background-position:center}#gpFx{z-index:40;overflow:hidden}#gpFx span{position:absolute;top:-40px;opacity:.75;animation:gpFall linear infinite}#gpFx .rain{width:2px;height:22px;background:#3b82f6;opacity:.45}#gpFx .star{animation:gpBlink ease-in-out infinite alternate}@keyframes gpFall{to{transform:translate(30px,110vh) rotate(360deg)}}@keyframes gpBlink{from{opacity:.1}to{opacity:.9}}html{background:var(--bg)}body.gp-bg{background:transparent}body.gp-bg .stickybar{background:rgba(246,247,251,.92)}@media (prefers-reduced-motion:reduce){#gpFx{display:none}}";
+    style.textContent = "#gpBg,#gpFx{position:fixed;inset:0;pointer-events:none}#gpBg{z-index:-1;background-size:cover;background-position:center}#gpFx{z-index:-1;overflow:hidden}#gpFx span{position:absolute;top:-40px;opacity:.75;animation:gpFall linear infinite}#gpFx .rain{width:2px;height:22px;background:#3b82f6;opacity:.45}#gpFx .star{animation:gpBlink ease-in-out infinite alternate}@keyframes gpFall{to{transform:translate(30px,110vh) rotate(360deg)}}@keyframes gpBlink{from{opacity:.1}to{opacity:.9}}html{background:var(--bg)}body.gp-bg{background:transparent}body.gp-bg .stickybar{background:var(--bg)}@media (prefers-reduced-motion:reduce){#gpFx{display:none}}";
     document.head.appendChild(style);
     const bgLayer = document.createElement("div");
     bgLayer.id = "gpBg";
