@@ -155,7 +155,7 @@
     .card.diamond { --neon: #22d3ee; }
     .card.gold { --neon: #fbbf24; }
     .card.silver { --neon: #a5b4c8; }
-    .tier-badge { align-self: flex-start; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 99px; background: #111827; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+    .tier-badge { align-self: flex-start; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #111827; color: var(--neon); text-shadow: 0 0 8px var(--neon); }
     @keyframes neon {
       from { box-shadow: 0 0 4px var(--neon), inset 0 0 4px var(--neon); }
       to { box-shadow: 0 0 10px var(--neon), 0 0 22px var(--neon), inset 0 0 8px var(--neon); }
@@ -179,6 +179,29 @@
     .tagchip, .tagchip:hover { flex-shrink: 0; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px; font-size: 13px; }
     .tagchip.active, .tagchip.active:hover { background: #111827; color: #fff; border-color: #111827; }
     .tagchecks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 14px; }
+
+    .shot { position: relative; margin: -14px -14px 0; }
+    .shot img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 10px 10px 0 0; }
+    .shot .best { position: absolute; left: 10px; bottom: 10px; }
+    .best { background: #dc2626; color: #fff; font-weight: 800; font-size: 13px; padding: 5px 12px; border-radius: 99px; align-self: flex-start; max-width: 90%; }
+    .open-state { font-size: 13px; font-weight: 700; }
+    .open-state.on { color: var(--green); }
+    .open-state.off { color: var(--red); }
+    .contact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; justify-content: inherit; }
+    .contact a { padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #fff; text-decoration: none; background: var(--green); }
+    .contact a.zalo { background: #0068ff; }
+    .spin-info .contact { justify-content: center; }
+    #fPreview { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: none; }
+    .hours { display: flex; gap: 10px; }
+    .hours label { flex: 1; font-size: 12px; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+      .shot.noimg { aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; font-size: 48px; background: #fff7ed; border-radius: 10px 10px 0 0; }
+    /* gp-compact */
+    .card .shot img, .card .shot.noimg { aspect-ratio: 2 / 1; }
+    .card .menu-text { display: none; }
+    /* gp-modal */
+    .modal { max-height: 85vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .modal > * { flex-shrink: 0; }
+    #fMenu { min-height: 180px; font-size: 16px; line-height: 1.6; }
   </style>
 </head>
 <body>
@@ -256,6 +279,7 @@
   <div class="modal-backdrop" id="spinModal">
     <div class="modal spin-box" id="spinBox">
       <h3 id="spinTitle"></h3>
+      <button type="button" class="secondary small" id="btnSound" style="align-self:flex-end;">🔊 Âm thanh: bật</button>
       <div class="spin-emoji" id="spinEmoji"></div>
       <div class="spin-name" aria-live="polite"><span id="spinName"></span></div>
       <p class="spin-info" id="spinInfo"></p>
@@ -291,6 +315,14 @@
         <button class="secondary" onclick="closeModal('catModal')">Hủy</button>
         <button id="btnSaveCats">Lưu</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal">
+      <h3 id="menuTitle"></h3>
+      <div id="menuFull" style="white-space:pre-line;line-height:1.8;"></div>
+      <button class="secondary" onclick="closeModal('menuModal')">Đóng</button>
     </div>
   </div>
 
@@ -355,6 +387,16 @@
         <label><input type="checkbox" class="f-tag" value="khuya"> 🌙 Mở khuya</label>
         <label><input type="checkbox" class="f-tag" value="ship"> 🛵 Free ship</label>
       </div>
+      <div class="hours">
+        <label>Giờ mở cửa<input type="time" id="fOpen"></label>
+        <label>Giờ đóng cửa<input type="time" id="fClose"></label>
+      </div>
+      <span class="field-label">Ảnh lớn của món hoặc quán</span>
+      <img id="fPreview" alt="Xem trước ảnh">
+      <input type="file" id="fImageFile" accept="image/*">
+      <input type="text" id="fImageUrl" placeholder="Hoặc dán link ảnh https://...">
+      <button type="button" class="secondary small" id="btnNoImage">Gỡ ảnh</button>
+      <input type="text" id="fBadge" maxlength="40" placeholder="Nhãn trên ảnh, VD: 🔥 Best seller: Cơm tấm">
       <textarea id="fMenu" rows="4" placeholder="Thực đơn & giá tham khảo (mỗi món 1 dòng)..."></textarea>
       <div style="font-size:12px;color:var(--red);" id="formErr"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -570,15 +612,18 @@
         const liked = favs.includes(item.id);
         const cat = findCat(item.cat);
         card.innerHTML = `
-          ${tier ? `<span class="tier-badge">${tier[1]} đề xuất</span>` : ""}
+          <div class="shot ${item.image ? "" : "noimg"}">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name || "")}" loading="lazy">` : isAdmin && currentTab !== "pending" ? `<button type="button" class="secondary small" data-edit="${item.id}">📷 Thêm ảnh, Best seller</button>` : escapeHtml(cat?.icon || "🍽️")}${item.badge ? `<span class="best">${escapeHtml(item.badge)}</span>` : ""}</div>
+          ${tier ? `<span class="tier-badge">${tier[1].replace(" ", " Đề xuất ")}</span>` : ""}
           <div class="card-head">
             <h4 class="card-title">${escapeHtml(item.name || "Không tên")}</h4>
             <span class="zone-tag">${escapeHtml(item.zone || "Khác")}</span>
           </div>
           ${cat ? `<div style="font-size:12px;font-weight:600;">${escapeHtml(cat.icon + " " + cat.name)}</div>` : ""}
           ${item.tags?.length ? `<div style="font-size:12px;color:var(--green);">${item.tags.map((t) => TAGS[t]).filter(Boolean).join(" &nbsp; ")}</div>` : ""}
-          <p class="menu-text">${escapeHtml(item.menu || "Chưa có thực đơn")}</p>
-          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a> <button type="button" class="secondary small" data-copy="${escapeHtml(item.phone)}">📋 Copy</button>` : "Chưa cập nhật"}</div>
+          ${openState(item)}
+          <p class="menu-text">${escapeHtml(String(item.menu || "Chưa có thực đơn").split("\n").slice(0, 3).join("\n"))}</p>
+          <button type="button" class="secondary small" data-menu="${item.id}">📖 Xem menu, đặt món</button>
+          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? escapeHtml(item.phone) + contactButtons(item.phone) : "Chưa cập nhật"}</div>
           <div class="card-actions">
             ${currentTab !== "pending" ? `<button class="heart ${liked ? "liked" : ""}" data-fav="${item.id}" title="Yêu thích">${liked ? "❤️" : "🤍"}</button>` : `<span></span>`}
             <div style="display:flex;gap:6px;">
@@ -596,6 +641,9 @@
         container.appendChild(card);
       });
 
+      container.querySelectorAll("[data-menu]").forEach((btn) =>
+        btn.onclick = () => openMenu(list.find((x) => x.id === btn.dataset.menu))
+      );
       container.querySelectorAll("[data-fav]").forEach((btn) =>
         btn.onclick = () => toggleFav(btn.dataset.fav)
       );
@@ -645,6 +693,104 @@
       setTimeout(() => { btn.textContent = "📋 Copy"; }, 1500);
     });
 
+    /* ===== Giờ mở cửa (theo giờ Việt Nam) ===== */
+    const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    // Trả về true/false, hoặc null nếu quán chưa đăng ký giờ
+    function isOpen(open, close) {
+      if (!open || !close) return null;
+      const hhmm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+      const now = toMin(hhmm), from = toMin(open), to = toMin(close);
+      if (from === to) return true; // mở 24 giờ
+      return from < to ? now >= from && now < to : now >= from || now < to; // có thể qua đêm
+    }
+    const stateText = (open, close) => isOpen(open, close)
+      ? `🟢 Đang mở · đóng lúc ${close}` : `🔴 Đã đóng · mở lúc ${open}`;
+    function openState({ openTime, closeTime }) {
+      if (isOpen(openTime, closeTime) === null) return "";
+      const open = escapeHtml(openTime), close = escapeHtml(closeTime);
+      return `<div class="open-state ${isOpen(openTime, closeTime) ? "on" : "off"}" data-open="${open}" data-close="${close}">${stateText(open, close)}</div>`;
+    }
+    // Tự cập nhật trạng thái mà không cần tải lại trang
+    function refreshStates() {
+      document.querySelectorAll(".open-state").forEach((el) => {
+        const on = isOpen(el.dataset.open, el.dataset.close);
+        el.classList.toggle("on", on);
+        el.classList.toggle("off", !on);
+        el.textContent = stateText(el.dataset.open, el.dataset.close);
+      });
+    }
+    setInterval(refreshStates, 15000);
+    document.addEventListener("visibilitychange", refreshStates);
+
+    /* ===== Gọi / Zalo / Copy ===== */
+    function contactButtons(phone) {
+      let digits = (String(phone).replace(/[()]/g, "").split(/[\/,;]| - /)[0].match(/\+?\d[\d .\-]{7,}\d/)?.[0] || "").replace(/\D/g, "");
+      if (digits.startsWith("84")) digits = "0" + digits.slice(2);
+      const links = digits
+        ? `<a href="tel:${digits}" target="_top">📞 Gọi</a><a class="zalo" href="https://zalo.me/${digits}" target="_blank" rel="noopener">💬 Nhắn Zalo</a>` : "";
+      return `<div class="contact">${links}<button type="button" class="secondary small" data-copy="${escapeHtml(phone)}">📋 Copy</button></div>`;
+    }
+
+    /* ===== Ảnh quán ===== */
+    let formImage = "";
+    function setImage(src) {
+      formImage = src;
+      const img = document.getElementById("fPreview");
+      img.style.display = src ? "block" : "none";
+      if (src) img.src = src; else img.removeAttribute("src");
+    }
+    function setExtra(item = {}) {
+      document.getElementById("fOpen").value = item.openTime || "";
+      document.getElementById("fClose").value = item.closeTime || "";
+      document.getElementById("fBadge").value = item.badge || "";
+      document.getElementById("fImageFile").value = "";
+      document.getElementById("fImageUrl").value = item.image?.startsWith("http") ? item.image : "";
+      setImage(item.image || "");
+    }
+    const readExtra = () => ({
+      openTime: document.getElementById("fOpen").value,
+      closeTime: document.getElementById("fClose").value,
+      badge: document.getElementById("fBadge").value.trim(),
+      image: formImage, dishImages: currentDishImages()
+    });
+    // Thu nhỏ ảnh trước khi lưu để web nhẹ và không vượt giới hạn Firestore
+    async function compressImage(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        let size = 900, out = "";
+        do {
+          const scale = Math.min(1, size / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          out = canvas.toDataURL("image/jpeg", 0.7);
+          size *= 0.8;
+        } while (out.length > 160000 && size > 200);
+        return out;
+      } finally { URL.revokeObjectURL(url); }
+    }
+    document.getElementById("fImageFile").onchange = async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const save = document.getElementById("btnSaveQuan");
+      save.disabled = true;
+      try { setImage(await compressImage(file)); document.getElementById("fImageUrl").value = ""; }
+      catch (e) { document.getElementById("formErr").textContent = "Không đọc được ảnh này, hãy chọn ảnh khác."; }
+      save.disabled = false;
+    };
+    document.getElementById("fImageUrl").oninput = (ev) => setImage(ev.target.value.trim());
+    document.getElementById("btnNoImage").onclick = () => setExtra({ ...readExtra(), image: "" });
+
+    function openMenu(item) {
+      document.getElementById("menuTitle").textContent = item.name || "Thực đơn";
+      document.getElementById("menuFull").textContent = item.menu || "Chưa có thực đơn";
+      openModal("menuModal");
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (s) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -661,7 +807,7 @@
     function getDishes(type) {
       const zone = document.getElementById("zoneFilter").value;
       const dishes = [];
-      allQuan.filter((q) => (!zone || q.zone === zone) && (!q.cat || findCat(q.cat)?.random)).forEach((quan) => {
+      allQuan.filter((q) => (!zone || q.zone === zone) && (!q.cat || findCat(q.cat)?.random) && isOpen(q.openTime, q.closeTime) !== false).forEach((quan) => {
         String(quan.menu || "").split("\n").forEach((line) => {
           const text = line.normalize("NFC").replace(/^[\s\-–•*+.\d)]*(?=\p{L}|7up)/u, "").trim();
           // Bỏ dòng trống và dòng tiêu đề như "Đồ uống:"
@@ -683,7 +829,38 @@
     let lastPick = "";
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+    // Âm thanh tạo bằng Web Audio, không cần file mp3
+    let audioCtx = null;
+    let soundOn = true;
+    function initAudio() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state !== "running") audioCtx.resume();
+      } catch (e) {}
+    }
+    function beep(freq, duration, delay = 0, type = "square", volume = 0.08) {
+      if (!soundOn || !audioCtx) return;
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    }
+    const tickSound = (step) => beep(step % 2 ? 700 : 880, 0.05);
+    const winSound = () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.35, i * 0.11, "triangle", 0.2));
+    document.getElementById("btnSound").onclick = (ev) => {
+      soundOn = !soundOn;
+      ev.target.textContent = soundOn ? "🔊 Âm thanh: bật" : "🔇 Âm thanh: tắt";
+    };
+
     function startSpin(type) {
+      initAudio();
       clearTimeout(spinTimer);
       spinType = type;
       const isDrink = type === "drink";
@@ -697,7 +874,7 @@
       if (!dishes.length) {
         spinEmoji.textContent = "🤔";
         document.getElementById("spinName").textContent = "Chưa có món phù hợp";
-        spinInfo.textContent = "Thử chọn phân khu khác hoặc đợi danh sách tải xong nhé.";
+        spinInfo.textContent = "Có thể các quán đang đóng cửa. Thử phân khu khác hoặc quay lại sau nhé.";
         btnAgain.disabled = false;
         return;
       }
@@ -720,6 +897,7 @@
         const d = step < total ? pick(dishes) : result;
         span.textContent = `${d.text} · ${d.quan.name || "Không tên"}`;
         current().replaceWith(span);
+        if (step < total) tickSound(step);
         spinEmoji.textContent = icons[step % icons.length];
         if (step < total) spinTimer = setTimeout(run, 60 + Math.pow(step / total, 3) * 320); // chậm dần
         else showResult(result, isDrink);
@@ -730,8 +908,9 @@
     function showResult({ quan }, isDrink) {
       spinBox.classList.remove("spinning");
       spinBox.classList.add("done");
+      winSound();
       spinEmoji.textContent = isDrink ? "🧋" : "😋";
-      const phone = quan.phone ? `<br>📞 <a href="tel:${escapeHtml(quan.phone)}">${escapeHtml(quan.phone)}</a> <button type="button" class="secondary small" data-copy="${escapeHtml(quan.phone)}">📋 Copy</button>` : "";
+      const phone = quan.phone ? `<br>${escapeHtml(quan.phone)}${contactButtons(quan.phone)}` : "";
       spinInfo.innerHTML = `Admin chọn cho bạn tại <strong>${escapeHtml(quan.name || "Không tên")}</strong><br>📍 ${escapeHtml(quan.zone || "Khác")}${phone}`;
       btnAgain.disabled = false;
       dropConfetti();
@@ -773,6 +952,11 @@
       ["Vệ Sinh Nhà Sạch", "The Origami", "Dọn nhà theo giờ 70k/giờ\nVệ sinh máy lạnh 150k", "vesinh", []],
       ["Thợ Sửa Tám", "The Beverly", "Sửa điện nước từ 100k\nThông nghẹt từ 200k", "suachua", ["khuya"]]
     ];
+    // Giờ mở cửa và nhãn cho quán mẫu
+    function sampleExtra(i) {
+      const [openTime, closeTime] = [["06:00", "21:00"], ["06:00", "14:00"], ["05:30", "12:00"], ["05:00", "11:00"], ["10:00", "22:00"], ["06:00", "18:00"], ["15:00", "23:00"], ["17:00", "02:00"], ["08:00", "22:00"], ["10:00", "20:00"], ["08:00", "20:00"], ["07:00", "17:00"], ["00:00", "00:00"]][i];
+      return { openTime, closeTime, badge: i === 0 ? "🔥 Best seller: Cơm tấm sườn" : "" };
+    }
     const sampleRef = (i) => doc(db, "quan", "mau_" + (i + 1));
 
     async function runSamples(btn, task) {
@@ -787,7 +971,7 @@
         setDoc(sampleRef(i), {
           name: name + " (Mẫu)", zone, menu, cat, tags,
           phone: "0000 000 0" + String(i + 1).padStart(2, "0"),
-          createdAt: Date.now()
+          createdAt: Date.now(), ...sampleExtra(i)
         })
       )));
     };
@@ -1008,6 +1192,7 @@
       document.getElementById("fName").value = "";
       document.getElementById("fCat").value = "";
       setFormTags();
+      setExtra();
       document.getElementById("fPhone").value = "";
       document.getElementById("fMenu").value = "";
       document.getElementById("formErr").textContent = "";
@@ -1020,6 +1205,7 @@
       document.getElementById("fName").value = "";
       document.getElementById("fCat").value = "";
       setFormTags();
+      setExtra();
       document.getElementById("fPhone").value = "";
       document.getElementById("fMenu").value = "";
       document.getElementById("formErr").textContent = "";
@@ -1034,6 +1220,7 @@
       document.getElementById("fName").value = item.name || "";
       document.getElementById("fCat").value = item.cat || "";
       setFormTags(item.tags);
+      setExtra(item);
       document.getElementById("fZone").value = item.zone || "Khác";
       document.getElementById("fPhone").value = item.phone || "";
       document.getElementById("fMenu").value = item.menu || "";
@@ -1047,6 +1234,7 @@
       const tags = [...document.querySelectorAll(".f-tag:checked")].map((x) => x.value);
       const phone = document.getElementById("fPhone").value.trim();
       const menu = document.getElementById("fMenu").value.trim();
+      const extra = readExtra();
       const editId = document.getElementById("editId").value;
 
       if (!name) {
@@ -1057,14 +1245,18 @@
         document.getElementById("formErr").textContent = "Vui lòng chọn danh mục!";
         return;
       }
+      if (!extra.openTime !== !extra.closeTime) {
+        document.getElementById("formErr").textContent = "Nhập cả giờ mở và giờ đóng, hoặc để trống cả hai.";
+        return;
+      }
       try {
         if (formMode === "suggest") {
-          await addDoc(collection(db, "choduyet"), { name, cat, tags, zone, phone, menu, createdAt: Date.now() });
+          await addDoc(collection(db, "choduyet"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
           alert("Đã gửi thông tin đăng ký quán! Chờ Admin duyệt nhé.");
         } else if (editId) {
-          await updateDoc(doc(db, "quan", editId), { name, cat, tags, zone, phone, menu });
+          await updateDoc(doc(db, "quan", editId), { ...extra, name, cat, tags, zone, phone, menu });
         } else {
-          await addDoc(collection(db, "quan"), { name, cat, tags, zone, phone, menu, createdAt: Date.now() });
+          await addDoc(collection(db, "quan"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
         }
         closeModal("formModal");
       } catch (e) {
@@ -1072,7 +1264,195 @@
       }
     };
 
-    if ("serviceWorker" in navigator) {
+    /* gp-dish: ảnh nhỏ cho từng món */
+    let formDishImages = {};
+    const dishKey = (line) => line.replace(/\s*\d[\d.,]*\s*(k|đ|vnđ)?(\/\S+)?\s*$/i, "").trim() || line;
+    const dishLines = (menu) => String(menu || "").split("\n").map((s) => s.trim()).filter(Boolean);
+    function currentDishImages() {
+      const keys = dishLines(document.getElementById("fMenu").value).map(dishKey);
+      return Object.fromEntries(Object.entries(formDishImages).filter(([k]) => keys.includes(k)));
+    }
+    const dishBox = document.createElement("div");
+    dishBox.style.cssText = "display:flex;flex-direction:column;gap:6px";
+    document.getElementById("fMenu").after(dishBox);
+    const thumb = (src) => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.style.cssText = "width:48px;height:48px;object-fit:cover;border-radius:8px;flex-shrink:0";
+      return img;
+    };
+    async function smallImage(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const side = Math.min(img.width, img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 160;
+        canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 160, 160);
+        return canvas.toDataURL("image/jpeg", 0.7);
+      } finally { URL.revokeObjectURL(url); }
+    }
+    function renderDishRows() {
+      dishBox.innerHTML = "";
+      dishLines(document.getElementById("fMenu").value).forEach((line) => {
+        const key = dishKey(line);
+        const row = document.createElement("label");
+        row.style.cssText = "display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer";
+        const name = document.createElement("span");
+        name.style.flex = "1";
+        name.textContent = line;
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.hidden = true;
+        input.onchange = async () => {
+          if (!input.files[0]) return;
+          try { formDishImages[key] = await smallImage(input.files[0]); renderDishRows(); }
+          catch (e) { document.getElementById("formErr").textContent = "Không đọc được ảnh này."; }
+        };
+        const pickText = document.createElement("span");
+        pickText.textContent = formDishImages[key] ? "Đổi ảnh" : "📷 Thêm ảnh";
+        pickText.style.cssText = "padding:6px 8px;background:#e5e7eb;border-radius:8px;white-space:nowrap";
+        if (formDishImages[key]) row.appendChild(thumb(formDishImages[key]));
+        row.append(name, pickText, input);
+        dishBox.appendChild(row);
+      });
+    }
+    document.getElementById("fMenu").addEventListener("input", renderDishRows);
+    const baseSetExtra = setExtra;
+    setExtra = (item = {}) => {
+      baseSetExtra(item);
+      formDishImages = { ...(item.dishImages || {}) };
+      setTimeout(renderDishRows);
+    };
+    openMenu = (item) => {
+      document.getElementById("menuTitle").textContent = item.name || "Thực đơn";
+      const full = document.getElementById("menuFull");
+      full.textContent = "";
+      const lines = dishLines(item.menu);
+      if (!lines.length) full.textContent = "Chưa có thực đơn";
+      lines.forEach((line) => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;gap:10px;padding:4px 0";
+        const src = item.dishImages?.[dishKey(line)];
+        if (src) row.appendChild(thumb(src));
+        const text = document.createElement("span");
+        text.textContent = line;
+        row.appendChild(text);
+        full.appendChild(row);
+      });
+      openModal("menuModal");
+    };
+
+    
+/* gp-cart: giỏ hàng, gửi đơn qua Zalo */
+    const carts = {};
+    const priceOf = (line) => {
+      const m = [...line.matchAll(/(\d+(?:[.,]\d+)*)\s*(k|đ|vnđ)(?!\p{L})/giu)].pop();
+      if (!m) return 0;
+      return m[2].toLowerCase() === "k" ? parseFloat(m[1].replace(",", ".")) * 1000 : Number(m[1].replace(/[.,]/g, ""));
+    };
+    const money = (n) => n.toLocaleString("vi-VN") + "đ";
+    const el = (tag, css = "", text = "") => {
+      const node = document.createElement(tag);
+      node.style.cssText = css;
+      node.textContent = text;
+      return node;
+    };
+    const load = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+    const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    openMenu = (item) => {
+      const cart = carts[item.id] || (carts[item.id] = {});
+      document.getElementById("menuTitle").textContent = item.name || "Thực đơn";
+      const full = document.getElementById("menuFull");
+      full.textContent = "";
+      full.style.whiteSpace = "normal";
+      const lines = dishLines(item.menu);
+      const norm = (t) => String(t || "").normalize("NFC").toLowerCase();
+      const badge = norm(item.badge);
+      const wanted = (badge.includes(":") ? badge.split(":").pop() : badge.includes("best seller") ? badge.replace("best seller", "") : "").replace(/[^\p{L}\p{N}\s]/gu, "").trim();
+      const best = wanted ? lines.find((l) => norm(l).includes(wanted)) : "";
+      if (best) lines.sort((x, y) => (y === best) - (x === best));
+      const total = el("div", "font-weight:800;margin:10px 0");
+      const sum = () => lines.reduce((s, l) => s + priceOf(l) * (cart[l] || 0), 0);
+      const update = () => {
+        const noPrice = lines.some((l) => cart[l] && !priceOf(l));
+        total.textContent = "Tạm tính: " + money(sum()) + (noPrice ? " (chưa gồm món chưa có giá)" : "");
+      };
+      lines.forEach((line) => {
+        const row = el("div", "display:flex;align-items:center;gap:8px;padding:5px 0");
+        const src = item.dishImages?.[dishKey(line)];
+        if (src) row.appendChild(thumb(src));
+        const label = el("span", "flex:1", line);
+        if (line === best) label.prepend(el("span", "display:table;background:#dc2626;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:3px", "🔥 Best seller"));
+        row.appendChild(label);
+        if (!line.endsWith(":")) {
+          const qty = el("b", "min-width:18px;text-align:center", String(cart[line] || 0));
+          const step = (label, d) => {
+            const b = el("button", "width:34px;height:34px;padding:0;flex-shrink:0", label);
+            b.type = "button";
+            b.onclick = () => {
+              cart[line] = Math.max(0, (cart[line] || 0) + d);
+              qty.textContent = cart[line];
+              update();
+            };
+            return b;
+          };
+          row.append(step("−", -1), qty, step("+", 1));
+        }
+        full.appendChild(row);
+      });
+      const field = (placeholder, key) => {
+        const input = el("input", "width:100%;margin-bottom:8px;font-size:16px");
+        input.placeholder = placeholder;
+        if (key) { input.value = load(key); input.oninput = () => keep(key, input.value); }
+        return input;
+      };
+      const phone = field("Số điện thoại của bạn *", "gp_phone");
+      phone.type = "tel";
+      const tower = field("Số tòa, số phòng *", "gp_tower");
+      const note = field("Ghi chú (ít cay, không hành...)");
+      const err = el("div", "color:var(--red);font-size:13px");
+      const manual = el("textarea", "width:100%;display:none;margin-top:8px");
+      manual.rows = 7;
+      manual.readOnly = true;
+      const digits = (String(item.phone || "").match(/\+?\d[\d .\-]{7,}\d/)?.[0] || "").replace(/\D/g, "").replace(/^84/, "0");
+      const send = el("a", "display:block;text-align:center;padding:12px;border-radius:8px;background:#0068ff;color:#fff;font-weight:800;text-decoration:none", "Copy đơn và mở Zalo quán");
+      send.href = "https://zalo.me/" + digits;
+      send.target = "_blank";
+      send.rel = "noopener";
+      send.onclick = (ev) => {
+        const picked = lines.filter((l) => cart[l]);
+        const problem = !digits ? "Quán chưa có số Zalo."
+          : !picked.length ? "Bạn chưa chọn món nào."
+          : phone.value.replace(/\D/g, "").length < 9 ? "Nhập số điện thoại của bạn."
+          : !tower.value.trim() ? "Nhập số tòa của bạn." : "";
+        err.textContent = problem;
+        if (problem) return ev.preventDefault();
+        const text = [
+          "ĐƠN ĐẶT MÓN - " + (item.name || ""),
+          ...picked.map((l) => cart[l] + " x " + l),
+          total.textContent,
+          "SĐT: " + phone.value.trim(),
+          "Tòa: " + tower.value.trim(),
+          "Ghi chú: " + (note.value.trim() || "không")
+        ].join("\n");
+        copyText(text);
+        manual.value = text;
+        manual.style.display = "block";
+        err.textContent = "Đã copy đơn. Trong Zalo, nhấn giữ ô chat, chọn Dán rồi gửi.";
+      };
+      if (isOpen(item.openTime, item.closeTime) === false) full.appendChild(el("div", "color:var(--red);font-weight:700", "Quán đang đóng cửa."));
+      update();
+      full.append(total, el("div", "font-size:13px;color:var(--red);margin-bottom:10px", "Lưu ý: phí ship có thể có hoặc không dựa vào số lượng đặt hàng, bạn iu nên hỏi quán trước nhé."), phone, tower, note, send, err, manual);
+      openModal("menuModal");
+    };
+
+    
+if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
