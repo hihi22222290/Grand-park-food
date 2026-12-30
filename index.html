@@ -620,6 +620,7 @@
           ${item.tags?.length ? `<div style="font-size:12px;color:var(--green);">${item.tags.map((t) => TAGS[t]).filter(Boolean).join(" &nbsp; ")}</div>` : ""}
           ${openState(item)}
           ${gpHit(item, q)}
+          ${gpStats(item)}
           <p class="menu-text">${escapeHtml(String(item.menu || "Chưa có thực đơn").split("\n").slice(0, 3).join("\n"))}</p>
           <button type="button" class="secondary small" data-menu="${item.id}">📖 Xem menu, đặt món</button>
           <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? escapeHtml(item.phone) + contactButtons(item.phone) : "Chưa cập nhật"}</div>
@@ -2150,6 +2151,122 @@ function gpHit(item, q) {
     all.disabled = false;
     all.textContent = "🤖 Quét menu";
   };
+}
+
+/* gp-stats: thống kê truy cập, lượt xem, lượt bấm đặt */
+var gpCount = { views: {}, orders: {} };
+function gpStats(item) {
+  const v = gpCount.views[item.id] || 0, o = gpCount.orders[item.id] || 0;
+  const parts = [];
+  if (v && (isAdmin || v >= 20)) parts.push(`👀 ${v} lượt xem`);
+  if (o && (isAdmin || o >= 5)) parts.push(`🛒 ${o} lượt bấm đặt`);
+  return parts.length ? `<div style="font-size:12px;color:var(--muted)">${parts.join(" · ")} (30 ngày)</div>` : "";
+}
+{
+  const lib = import("https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js");
+  const dayOf = (ago = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(Date.now() - ago * 864e5));
+  const add = async (col, build) => {
+    if (isAdmin) return;
+    try {
+      const { increment } = await lib;
+      await setDoc(doc(db, col, dayOf()), build(increment(1)), { merge: true });
+    } catch (e) { console.warn("stats", e); }
+  };
+  // Mỗi máy chỉ tính 1 lần mỗi ngày cho mỗi mục
+  const first = (key) => {
+    try {
+      const k = "gp_st_" + key;
+      if (localStorage.getItem(k) === dayOf()) return false;
+      localStorage.setItem(k, dayOf());
+    } catch (e) {}
+    return true;
+  };
+  const load = async (col, days) => {
+    const { getDocs, query, where, documentId } = await lib;
+    const snap = await getDocs(query(collection(db, col), where(documentId(), ">=", dayOf(days - 1))));
+    const total = {};
+    const sum = (to, from) => Object.entries(from).forEach(([k, v]) => {
+      if (typeof v === "number") to[k] = (to[k] || 0) + v;
+      else sum(to[k] || (to[k] = {}), v);
+    });
+    snap.forEach((d) => sum(total, d.data()));
+    return total;
+  };
+
+  let started = false;
+  onAuthStateChanged(auth, () => {
+    if (started) return;
+    started = true;
+    const newVisitor = !isAdmin && first("visitor");
+    add("thongkeAdmin", (one) => newVisitor ? { visits: one, visitors: one } : { visits: one });
+    load("thongke", 30).then((t) => { gpCount = { views: t.views || {}, orders: t.orders || {} }; render(); }).catch((e) => console.warn(e));
+  });
+
+  const menuBefore = openMenu;
+  let shown = "";
+  openMenu = (item) => {
+    shown = item.id;
+    if (!isAdmin && first("v_" + item.id)) add("thongke", (one) => ({ views: { [item.id]: one } }));
+    return menuBefore(item);
+  };
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest('a[href*="zalo.me"], a[href^="tel:"]');
+    if (!a || ev.defaultPrevented || isAdmin) return;
+    const id = a.closest("#menuFull") ? shown : a.closest(".card")?.querySelector("[data-menu]")?.dataset.menu;
+    if (!id || !first("o_" + id)) return;
+    add("thongke", (one) => ({ orders: { [id]: one } }));
+    add("thongkeAdmin", (one) => ({ hours: { [new Date().getHours()]: one } }));
+  });
+
+  // Món khách tìm mà không quán nào có
+  let typing;
+  document.getElementById("searchInput").addEventListener("input", (ev) => {
+    clearTimeout(typing);
+    const q = ev.target.value.trim().toLowerCase().slice(0, 40);
+    typing = setTimeout(() => {
+      if (q.length >= 3 && allQuan.length && !allQuan.some((x) => gpMatch(x, q)) && first("m_" + q)) add("thongkeAdmin", (one) => ({ miss: { [q]: one } }));
+    }, 2500);
+  });
+
+  const modal = document.createElement("div");
+  modal.className = "modal-backdrop";
+  modal.id = "statModal";
+  modal.innerHTML = `<div class="modal"><h3>📊 Thống kê</h3>
+    <div style="display:flex;gap:6px">${[7, 30, 90, 365].map((d) => `<button type="button" class="secondary small" data-days="${d}" style="flex:1">${d} ngày</button>`).join("")}</div>
+    <div id="statBody" style="font-size:14px;line-height:1.7"></div>
+    <button type="button" class="secondary" onclick="closeModal('statModal')">Đóng</button></div>`;
+  document.body.appendChild(modal);
+  const body = modal.querySelector("#statBody");
+  let asked = 0;
+  const show = async (days) => {
+    const mine = ++asked;
+    modal.querySelectorAll("[data-days]").forEach((b) => b.classList.toggle("secondary", +b.dataset.days !== days));
+    body.textContent = "Đang tải...";
+    try {
+      const [shop, site, week] = await Promise.all([load("thongke", days), load("thongkeAdmin", days), load("thongke", 7)]);
+      if (mine !== asked) return;
+      const views = shop.views || {}, orders = shop.orders || {};
+      const top = (obj = {}, n) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
+      const list = (rows) => rows.length ? rows.join("<br>") : "Chưa có";
+      const care = allQuan.map((x) => {
+        const why = [!week.orders?.[x.id] && "7 ngày chưa ai đặt", !x.openTime && "thiếu giờ", !x.menu && !x.dishes?.length && "chưa có món để tìm"].filter(Boolean);
+        return why.length ? `${escapeHtml(x.name || "")}: ${why.join(", ")}` : "";
+      }).filter(Boolean);
+      body.innerHTML = `<b>Khách truy cập:</b> ${site.visitors || 0} (mỗi máy 1 lần/ngày)<br><b>Lượt vào:</b> ${site.visits || 0}
+        <p><b>Giờ đông khách</b><br>${list(top(site.hours, 3).map(([h, n]) => `${+h}h: ${n} lượt đặt`))}</p>
+        <p><b>Từng quán (xem · đặt)</b><br>${list([...allQuan].sort((a, b) => (orders[b.id] || 0) - (orders[a.id] || 0) || (views[b.id] || 0) - (views[a.id] || 0)).map((x) => `${escapeHtml(x.name || "")}: ${views[x.id] || 0} · ${orders[x.id] || 0}`))}</p>
+        <p><b>Khách tìm không ra</b><br>${list(top(site.miss, 10).map(([k, n]) => `${escapeHtml(k)}: ${n} lần`))}</p>
+        <p><b>Quán cần chăm sóc</b><br>${list(care)}</p>`;
+    } catch (e) {
+      if (mine === asked) body.textContent = "Không tải được (kiểm tra quy tắc Firestore): " + (e.code || e.message);
+    }
+  };
+  modal.querySelectorAll("[data-days]").forEach((b) => { b.onclick = () => show(+b.dataset.days); });
+  const open = document.createElement("button");
+  open.className = "secondary small";
+  open.textContent = "📊 Thống kê";
+  open.onclick = () => { modal.style.display = "flex"; show(7); };
+  document.getElementById("btnLogout").before(open);
 }
 
     if ("serviceWorker" in navigator) {
