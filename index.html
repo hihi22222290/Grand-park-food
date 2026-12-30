@@ -1264,7 +1264,7 @@
           await addDoc(collection(db, "choduyet"), { ...(window.gpPending?.() || {}), ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
           alert("Đã gửi thông tin đăng ký quán! Chờ Admin duyệt nhé.");
         } else if (editId) {
-          await updateDoc(doc(db, "quan", editId), { ...extra, name, cat, tags, zone, phone, menu });
+          await updateDoc(doc(db, "quan", editId), { ...extra, name, cat, tags, zone, phone, menu, ...gpDrop(editId, menu) });
         } else {
           const ref = await addDoc(collection(db, "quan"), { ...extra, name, cat, tags, zone, phone, menu, createdAt: Date.now() });
           await window.gpSaveMenu?.(ref.id);
@@ -1887,6 +1887,14 @@ function gpMatch(item, q) {
   const k = gpNorm(q);
   return [item.name, item.menu, ...(item.dishes || [])].some((t) => gpNorm(t).includes(k));
 }
+// Gỡ món khỏi menu thì gỡ luôn từ khoá trùng tên của quán đó
+function gpDrop(id, menu) {
+  const old = allQuan.find((q) => q.id === id) || {};
+  const names = (m) => gpNames({ menu: m }).map(gpNorm);
+  const kept = names(menu);
+  const gone = names(old.menu).filter((n) => !kept.includes(n));
+  return gone.length ? { dishes: (old.dishes || []).filter((d) => !gone.includes(gpNorm(d))) } : {};
+}
 function gpHit(item, q) {
   if (!q) return "";
   const k = gpNorm(q);
@@ -2323,8 +2331,9 @@ function gpStats(item) {
       body.innerHTML = `<b>Khách truy cập:</b> ${site.visitors || 0} (mỗi máy 1 lần/ngày)<br><b>Lượt vào:</b> ${site.visits || 0}
         <p><b>Giờ đông khách</b><br>${list(top(site.hours, 3).map(([h, n]) => `${+h}h: ${n} lượt đặt`))}</p>
         <p><b>Từng quán (xem · đặt)</b><br>${list([...allQuan].sort((a, b) => (orders[b.id] || 0) - (orders[a.id] || 0) || (views[b.id] || 0) - (views[a.id] || 0)).map((x) => `${escapeHtml(x.name || "")}: ${views[x.id] || 0} · ${orders[x.id] || 0}`))}</p>
-        <p><b>Khách tìm không ra</b><br>${list(top(site.miss, 10).map(([k, n]) => `${escapeHtml(k)}: ${n} lần`))}</p>
+        <p><b>Khách tìm không ra</b> <button type="button" class="secondary small" data-check>🔄 Kiểm tra lại</button><br>${list(top(Object.fromEntries(Object.entries(site.miss || {}).filter(([k]) => !allQuan.some((x) => gpMatch(x, k)))), 10).map(([k, n]) => `${escapeHtml(k)}: ${n} lần`))}</p>
         <p><b>Quán cần chăm sóc</b><br>${list(care)}</p>`;
+      body.querySelector("[data-check]").onclick = () => show(days);
     } catch (e) {
       if (mine === asked) body.textContent = "Không tải được (kiểm tra quy tắc Firestore): " + (e.code || e.message);
     }
