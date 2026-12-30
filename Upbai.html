@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng nhóm Grand Park Food</title>
+<meta name="claude:search" content="Công cụ lưu danh sách nhóm Facebook và mẫu bài. Bấm một nút để copy bài và mở nhóm, người dùng tự dán và đăng. Đánh dấu nhóm đã đăng hôm nay.">
+<style>
+:root{--bg:#fbf7f2;--card:#fff;--ink:#22201e;--muted:#6f6a64;--line:#e6ded4;--main:#c2410c;--ok:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1816;--card:#25221f;--ink:#f3eee8;--muted:#aaa29a;--line:#3b3631;--main:#f97316;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1a1816;--card:#25221f;--ink:#f3eee8;--muted:#aaa29a;--line:#3b3631;--main:#f97316;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:24px 0 8px}
+p{margin:4px 0;color:var(--muted)}
+input,textarea,select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:8px}
+button,a.go{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.main{background:var(--main);border-color:var(--main);color:#fff}
+.row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.done span{color:var(--ok)}
+#msg{font-weight:700;color:var(--ok);min-height:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Đăng nhóm</h1>
+<p id="store" role="status">Đang tải danh sách đã lưu...</p>
+<p>Chọn mẫu bài, bấm “Copy và mở”, dán vào nhóm rồi đăng.</p>
+
+<div id="box" hidden><input id="email" type="email" placeholder="Email admin"><input id="pass" type="password" placeholder="Mật khẩu"><button id="login" type="button">Đăng nhập</button></div>
+
+<h2>Mẫu bài</h2>
+<select id="pick" aria-label="Chọn mẫu"><option value="0">Mẫu 1</option><option value="1">Mẫu 2</option><option value="2">Mẫu 3</option></select>
+<textarea id="text" rows="5" aria-label="Nội dung bài"></textarea>
+
+<h2>Nhóm <small id="count"></small></h2>
+<div id="timer" style="font-weight:700;margin-bottom:8px"></div>
+<a id="next" class="go main" target="_blank" rel="noopener" style="display:block;text-align:center;padding:16px"></a>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+
+<h2>Thêm nhóm</h2>
+<textarea id="bulk" rows="4" aria-label="Danh sách nhóm" placeholder="Dán link nhóm, mỗi dòng một link"></textarea>
+<button id="add" type="button">Thêm nhóm</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=()=>{try{return JSON.parse(localStorage.getItem("dn")||"null")}catch(e){return null}};
+const data=load()||{groups:[],texts:[
+"Tối nay chưa biết ăn gì? Mình gom các quán trong Grand Park vào một chỗ, có menu và số Zalo để đặt: https://hihi22222290.github.io/",
+"Cư dân tìm quán còn mở khuya thì vào đây lọc nhanh nhé: https://hihi22222290.github.io/",
+"Tìm quán free ship trong Grand Park ở đây ạ: https://hihi22222290.github.io/"]};
+let ref=null,writing=Promise.resolve(),waitSave;
+const hadLocal=!!load();
+const local=()=>{try{localStorage.setItem("dn",JSON.stringify(data))}catch(e){}};
+const push=()=>{clearTimeout(waitSave);waitSave=setTimeout(()=>{writing=writing.then(()=>ref.set(JSON.parse(JSON.stringify(data)))).then(()=>{$("store").textContent="Đã lưu, mở máy khác sẽ thấy."}).catch(()=>{$("store").textContent="Chưa lưu được, kiểm tra quyền Firestore."})},400)};
+const save=()=>{data.updated=Date.now();local();if(ref)push()};
+async function sync(){
+  try{
+    const C="https://www.gstatic.com/firebasejs/13.5.0/";
+    const [A,F,U]=await Promise.all(["firebase-app.js","firebase-firestore.js","firebase-auth.js"].map(f=>import(C+f)));
+    const app=A.initializeApp({apiKey:"AIzaSyAKf1bJQn9NUhP3OxWEyxupbypqZzV6u3U",authDomain:"grand-park-food.firebaseapp.com",projectId:"grand-park-food",appId:"1:58496622619:web:21e1431fe3da763662d8be"});
+    const auth=U.getAuth(app),fs=F.getFirestore(app),d=F.doc(fs,"settings","nhomfb");
+    $("login").onclick=()=>U.signInWithEmailAndPassword(auth,$("email").value.trim(),$("pass").value).catch(()=>{$("store").textContent="Sai email hoặc mật khẩu."});
+    U.onAuthStateChanged(auth,async user=>{
+      ref=null;$("box").hidden=!!user;
+      if(!user){$("store").textContent="Đăng nhập admin để đồng bộ giữa các máy.";return}
+      try{
+        const snap=await F.getDoc(d);
+        if(snap.exists()){
+          const cloud=snap.data();
+          if(!hadLocal){cloud.groups.push(...data.groups.filter(g=>!cloud.groups.some(c=>c.url===g.url)));Object.assign(data,cloud)}
+          else if((cloud.updated||0)>(data.updated||0))Object.assign(data,cloud);
+        }
+        ref={set:v=>F.setDoc(d,v)};local();showText();draw();
+        if(data.groups.length)push();else $("store").textContent="Đã đăng nhập.";
+      }catch(e){$("store").textContent="Không tải được: "+(e.code||e.message)}
+    });
+  }catch(e){$("store").textContent="Không kết nối được, đang lưu tạm trên máy này."}
+}
+const today=()=>new Date().toDateString();
+const el=(t,text,cls)=>{const n=document.createElement(t);n.textContent=text;if(cls)n.className=cls;return n};
+const showText=()=>{$("text").value=data.texts[$("pick").value]};
+$("pick").onchange=showText;
+$("text").oninput=()=>{data.texts[$("pick").value]=$("text").value;save()};
+function copy(){
+  const t=$("text");
+  if(navigator.clipboard)navigator.clipboard.writeText(t.value).catch(()=>{});
+  else{t.select();document.execCommand("copy")}
+}
+function use(g,i){
+  $("pick").value=(i+new Date().getDate())%3;showText();copy();
+  g.day=today();g.at=Date.now();save();
+  $("msg").textContent="Đã copy bài cho "+g.name+". Dán vào nhóm rồi đăng.";
+  setTimeout(draw);
+}
+function slugName(url){
+  const s=(url.match(/\/groups\/([^\/?#]+)/)||[])[1]||"";
+  return /^\d*$/.test(s)?"":s.replace(/[._-]+/g," ");
+}
+function setImg(g,f){
+  if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=96;
+    c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,96,96);
+    URL.revokeObjectURL(url);g.img=c.toDataURL("image/jpeg",0.7);save();draw();
+  };
+  img.onerror=()=>{$("msg").textContent="Không đọc được ảnh này, hãy chọn ảnh khác."};
+  img.src=url;
+}
+function since(at){
+  const s=Math.max(0,Math.floor((Date.now()-at)/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
+  return (h?h+" giờ ":"")+m+" phút "+(s%60)+" giây trước";
+}
+const clock=at=>new Date(at).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+function tick(){
+  const last=Math.max(0,...data.groups.map(g=>g.at||0));
+  $("timer").textContent=last?"Bài gần nhất: "+clock(last)+", "+since(last):"";
+  document.querySelectorAll("[data-at]").forEach(n=>{n.textContent="Đã bấm đăng lúc "+clock(+n.dataset.at)+", "+since(+n.dataset.at)});
+}
+setInterval(tick,1000);
+function draw(){
+  const i=data.groups.findIndex(g=>g.day!==today()),next=$("next");
+  next.style.display=i<0?"none":"block";
+  if(i>=0){const g=data.groups[i];next.href=g.url;next.textContent="Nhóm tiếp theo: "+g.name;next.onclick=()=>use(g,i)}
+  const list=$("list");list.textContent="";
+  $("count").textContent=data.groups.length?`(hôm nay ${data.groups.filter(g=>g.day===today()).length}/${data.groups.length})`:"";
+  if(!data.groups.length)list.append(el("p","Chưa có nhóm. Thêm link nhóm ở bên dưới."));
+  data.groups.forEach((g,i)=>{
+    const done=g.day===today();
+    const row=el("div","","row"+(done?" done":""));
+    const go=el("a","Copy và mở","go main");
+    go.href=g.url;go.target="_blank";go.rel="noopener";
+    go.onclick=()=>use(g,i);
+    const del=el("button","✕");del.type="button";del.setAttribute("aria-label","Xóa "+g.name);
+    let armed=false;
+    del.onclick=()=>{if(!armed){armed=true;del.textContent="Xóa?";return}data.groups.splice(i,1);save();draw()};
+    const name=el("input","");name.value=g.name;name.setAttribute("aria-label","Tên nhóm");name.style.cssText="flex:1;min-width:0;margin:0";
+    name.onchange=()=>{g.name=name.value.trim()||g.name;save();draw()};
+    const pic=el("label",g.img?"":"📷");pic.style.cssText="width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer";
+    const file=el("input","");file.type="file";file.accept="image/*";file.hidden=true;file.setAttribute("aria-label","Ảnh nhóm");
+    if(g.img){const im=el("img","");im.src=g.img;im.alt="Ảnh nhóm";im.style.cssText="width:100%;height:100%;object-fit:cover";pic.append(im)}
+    file.onchange=()=>setImg(g,file.files[0]);pic.append(file);
+    row.append(pic,el("b",done?"✓":""),name,go,del);
+    if(g.at){row.style.flexWrap="wrap";const t=el("small","");t.dataset.at=g.at;t.style.cssText="flex-basis:100%;color:var(--muted)";row.append(t)}
+    setTimeout(tick);
+    list.append(row);
+  });
+}
+$("add").onclick=()=>{
+  let added=0;const bad=[];
+  $("bulk").value.split("\n").map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    const url=(line.match(/https:\/\/\S+/)||[])[0];
+    let ok=false;
+    try{ok=/(^|\.)(facebook|fb)\.com$/.test(new URL(url).hostname)}catch(e){}
+    if(!ok){bad.push(line);return}
+    data.groups.push({name:line.replace(url,"").replace(/[|:\-\s]+$/,"").trim()||slugName(url)||"Nhóm "+(data.groups.length+1),url});added++;
+  });
+  save();$("bulk").value=bad.join("\n");
+  $("msg").textContent="Đã thêm "+added+" nhóm."+(bad.length?" Dòng còn lại chưa có link Facebook hợp lệ.":"");draw();
+};
+showText();draw();sync();
+</script>
+</body>
+</html>
