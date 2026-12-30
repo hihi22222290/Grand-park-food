@@ -622,7 +622,7 @@
           ${gpHit(item, q)}
           ${gpStats(item)}
           <p class="menu-text">${escapeHtml(String(item.menu || "Chưa có thực đơn").split("\n").slice(0, 3).join("\n"))}</p>
-          <button type="button" class="secondary small" data-menu="${item.id}">📖 Xem menu, đặt món</button>
+          <button type="button" style="padding:13px;font-size:16px;border-radius:10px" data-menu="${item.id}">📖 Xem menu, đặt món</button>
           <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? escapeHtml(item.phone) + contactButtons(item.phone) : "Chưa cập nhật"}</div>
           <div class="card-actions">
             ${currentTab !== "pending" ? `<button class="heart ${liked ? "liked" : ""}" data-fav="${item.id}" title="Yêu thích">${liked ? "❤️" : "🤍"}</button>` : `<span></span>`}
@@ -1491,13 +1491,36 @@
       tet: { name: "🧧 Tết", css: "#fecaca,#fef3c7", items: ["🌼", "🧧", "🌸", "🎆"] },
       trungthu: { name: "🏮 Trung thu", css: "#1e1b4b,#7c2d12", items: ["🏮", "🥮", "⭐", "🌕"] },
       anhdao: { name: "🌸 Hoa anh đào", css: "#fbcfe8,#fdf2f8", items: ["🌸"] },
-      mua: { name: "🌧️ Mưa", css: "#94a3b8,#e2e8f0", items: [""] },
+      mua: { name: "🌧️ Mưa", css: "#334155,#64748b,#cbd5e1", items: [""], fx: "rain", count: 70 },
+      tuyet: { name: "❄️ Tuyết rơi", css: "#1e3a5f,#bfdbfe", items: ["❄", "•", "❅"], color: "#fff", count: 30 },
+      la: { name: "🍂 Lá thu", css: "#fed7aa,#fef3c7", items: ["🍂", "🍁"] },
+      bong: { name: "🫧 Bong bóng", css: "#a5f3fc,#e0f2fe", items: [""], fx: "bubble" },
+      domdom: { name: "✨ Đom đóm", css: "#022c22,#14532d", items: [""], fx: "firefly", count: 25 },
+      saobang: { name: "🌠 Sao băng", css: "#020617,#312e81", items: [""], fx: "meteor", count: 8 },
+      phaohoa: { name: "🎆 Pháo hoa", css: "#0f172a,#3b0764", items: ["🎆", "🎇", "✨"], fx: "burst", count: 10 },
+      tim: { name: "💖 Tim bay", css: "#fecdd3,#fff1f2", items: ["💖", "💕", "🩷"], fx: "rise" },
+      bien: { name: "🐠 Đại dương", css: "#0369a1,#67e8f9", items: ["🐠", "🐟", "🐡", "🫧"], fx: "swim", count: 10 },
       nang: { name: "☀️ Nắng đẹp", css: "#7dd3fc,#fef9c3", items: ["☀️", "🦋", "🌻"] },
       toi: { name: "🌙 Trời tối", css: "#020617,#1e293b", items: ["✨", "⭐"] }
     };
     const style = document.createElement("style");
     style.textContent = "#gpBg,#gpFx{position:fixed;inset:0;pointer-events:none}#gpBg{z-index:-1;background-size:cover;background-position:center}#gpFx{z-index:-1;overflow:hidden}#gpFx span{position:absolute;top:-40px;opacity:.75;animation:gpFall linear infinite}#gpFx .rain{width:2px;height:22px;background:#3b82f6;opacity:.45}#gpFx .star{animation:gpBlink ease-in-out infinite alternate}@keyframes gpFall{to{transform:translate(30px,110vh) rotate(360deg)}}@keyframes gpBlink{from{opacity:.1}to{opacity:.9}}html{background:var(--bg)}body.gp-bg{background:transparent}body.gp-bg .stickybar{background:var(--bg)}@media (prefers-reduced-motion:reduce){#gpFx{display:none}}";
     document.head.appendChild(style);
+    style.textContent += `
+#gpFx span.fx-rain{top:-60px;width:1.5px;border-radius:2px;background:linear-gradient(transparent,#e0f2fe);animation:gpRain linear infinite}
+#gpFx span.fx-bubble{top:auto;bottom:-60px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.15) 45%);animation:gpRise linear infinite}
+#gpFx span.fx-rise{top:auto;bottom:-40px;animation:gpRise linear infinite}
+#gpFx span.fx-firefly{width:6px;height:6px;border-radius:50%;background:#fef08a;box-shadow:0 0 10px 4px #facc15;animation:gpFly ease-in-out infinite}
+#gpFx span.fx-meteor{width:110px;height:2px;background:linear-gradient(90deg,#fff,transparent);animation:gpMeteor linear infinite}
+#gpFx span.fx-burst{animation:gpBurst ease-out infinite}
+#gpFx span.fx-swim{animation:gpSwim linear infinite}
+#gpFx span.fx-star{animation:gpBlink ease-in-out infinite alternate}
+@keyframes gpRain{from{transform:translate(0,0) rotate(12deg)}to{transform:translate(-24vh,115vh) rotate(12deg)}}
+@keyframes gpRise{to{transform:translate(30px,-115vh)}}
+@keyframes gpFly{0%,100%{transform:translate(0,0);opacity:.2}30%{transform:translate(40px,-30px);opacity:1}65%{transform:translate(-30px,25px);opacity:.4}}
+@keyframes gpMeteor{0%{transform:rotate(-35deg) translateX(0);opacity:0}5%{opacity:1}25%,100%{transform:rotate(-35deg) translateX(-90vw);opacity:0}}
+@keyframes gpBurst{0%{transform:scale(.1);opacity:0}30%{opacity:1}70%,100%{transform:scale(1.5);opacity:0}}
+@keyframes gpSwim{from{transform:translateX(110vw)}to{transform:translateX(-15vw)}}`;
     const bgLayer = document.createElement("div");
     bgLayer.id = "gpBg";
     const fxLayer = document.createElement("div");
@@ -1510,16 +1533,25 @@
       bgLayer.style.backgroundImage = bgImage ? `url("${bgImage.replace(/["\\\n]/g, "")}")` : preset.css ? `linear-gradient(${preset.css})` : "none";
       document.body.classList.toggle("gp-bg", !!(bgImage || preset.css));
       fxLayer.innerHTML = "";
-      (preset.items ? Array.from({ length: bg === "mua" ? 40 : 16 }) : []).forEach((_, i) => {
+      const fx = preset.fx || (bg === "toi" ? "star" : "fall");
+      const rand = (from, to) => from + Math.random() * (to - from);
+      (preset.items ? Array.from({ length: preset.count || 16 }) : []).forEach((_, i) => {
         const p = document.createElement("span");
         p.textContent = preset.items[i % preset.items.length];
-        p.style.left = Math.random() * 96 + "vw";
-        p.style.fontSize = 14 + Math.random() * 12 + "px";
-        const time = bg === "mua" ? 0.8 + Math.random() * 0.6 : 7 + Math.random() * 8;
+        p.className = "fx-" + fx;
+        p.style.left = rand(0, 96) + "vw";
+        p.style.fontSize = rand(14, 26) + "px";
+        if (preset.color) p.style.color = preset.color;
+        let time = rand(7, 15);
+        if (fx === "rain") { time = rand(0.6, 1.1); p.style.height = rand(18, 42) + "px"; p.style.opacity = rand(0.3, 0.8); }
+        if (fx === "bubble") p.style.width = p.style.height = rand(12, 48) + "px";
+        if (fx === "star") { time = rand(1, 3); p.style.top = rand(0, 90) + "vh"; }
+        if (fx === "firefly") { time = rand(5, 11); p.style.top = rand(5, 90) + "vh"; }
+        if (fx === "meteor") { time = rand(4, 9); p.style.top = rand(0, 45) + "vh"; p.style.left = rand(30, 130) + "vw"; }
+        if (fx === "burst") { time = rand(2, 4); p.style.top = rand(5, 70) + "vh"; p.style.fontSize = rand(28, 56) + "px"; }
+        if (fx === "swim") { time = rand(12, 24); p.style.top = rand(10, 90) + "vh"; p.style.left = "0"; }
         p.style.animationDuration = time + "s";
-        p.style.animationDelay = -Math.random() * time + "s";
-        if (bg === "mua") p.className = "rain";
-        if (bg === "toi") { p.className = "star"; p.style.top = Math.random() * 90 + "vh"; p.style.animationDuration = 1 + Math.random() * 2 + "s"; }
+        p.style.animationDelay = -rand(0, time) + "s";
         fxLayer.appendChild(p);
       });
     }
@@ -2154,12 +2186,12 @@ function gpHit(item, q) {
 }
 
 /* gp-stats: thống kê truy cập, lượt xem, lượt bấm đặt */
-var gpCount = { views: {}, orders: {} };
+var gpCount = { views: {}, orders: {}, onCards: true };
 function gpStats(item) {
   const v = gpCount.views[item.id] || 0, o = gpCount.orders[item.id] || 0;
   const parts = [];
-  if (v && (isAdmin || v >= 20)) parts.push(`👀 ${v} lượt xem`);
-  if (o && (isAdmin || o >= 5)) parts.push(`🛒 ${o} lượt bấm đặt`);
+  if (v && (isAdmin || (gpCount.onCards && v >= 20))) parts.push(`👀 ${v} lượt xem`);
+  if (o && (isAdmin || (gpCount.onCards && o >= 5))) parts.push(`🛒 ${o} lượt bấm đặt`);
   return parts.length ? `<div style="font-size:12px;color:var(--muted)">${parts.join(" · ")} (30 ngày)</div>` : "";
 }
 {
@@ -2199,8 +2231,30 @@ function gpStats(item) {
     started = true;
     const newVisitor = !isAdmin && first("visitor");
     add("thongkeAdmin", (one) => newVisitor ? { visits: one, visitors: one } : { visits: one });
-    load("thongke", 30).then((t) => { gpCount = { views: t.views || {}, orders: t.orders || {} }; render(); }).catch((e) => console.warn(e));
+    if (newVisitor) add("thongke", (one) => ({ visitors: one }));
+    load("thongke", 30).then((t) => { Object.assign(gpCount, { views: t.views || {}, orders: t.orders || {} }); render(); }).catch((e) => console.warn(e));
   });
+
+  /* gp-toggle: admin bật/tắt số liệu cho khách xem (mặc định: thẻ quán bật, số khách tắt) */
+  const line = document.createElement("div");
+  line.style.cssText = "display:none;text-align:center;font-size:13px;font-weight:700;color:var(--primary-hover);margin-bottom:10px";
+  document.querySelector(".picker").before(line);
+  let pub = { cards: true, visitors: false };
+  const boxes = {};
+  onSnapshot(doc(db, "settings", "stats"), async (snap) => {
+    pub = { cards: true, visitors: false, ...(snap.exists() ? snap.data() : {}) };
+    gpCount.onCards = pub.cards;
+    Object.entries(boxes).forEach(([k, box]) => { box.checked = pub[k]; });
+    render();
+    line.style.display = "none";
+    if (!pub.visitors) return;
+    try {
+      const n = (await load("thongke", 7)).visitors || 0;
+      if (!pub.visitors || !n) return;
+      line.textContent = `👥 ${n} lượt khách ghé trong 7 ngày`;
+      line.style.display = "block";
+    } catch (e) { console.warn(e); }
+  }, (e) => console.warn(e));
 
   const menuBefore = openMenu;
   let shown = "";
@@ -2237,6 +2291,20 @@ function gpStats(item) {
     <button type="button" class="secondary" onclick="closeModal('statModal')">Đóng</button></div>`;
   document.body.appendChild(modal);
   const body = modal.querySelector("#statBody");
+  [["cards", "Cho khách xem lượt xem, lượt đặt trên thẻ quán"], ["visitors", "Cho khách xem số khách truy cập"]].forEach(([key, text]) => {
+    const label = document.createElement("label");
+    label.style.cssText = "display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = pub[key];
+    box.onchange = async () => {
+      try { await setDoc(doc(db, "settings", "stats"), { [key]: box.checked }, { merge: true }); }
+      catch (e) { box.checked = !box.checked; alert("Lỗi lưu: " + e.message); }
+    };
+    boxes[key] = box;
+    label.append(box, text);
+    body.before(label);
+  });
   let asked = 0;
   const show = async (days) => {
     const mine = ++asked;
@@ -2267,6 +2335,144 @@ function gpStats(item) {
   open.textContent = "📊 Thống kê";
   open.onclick = () => { modal.style.display = "flex"; show(7); };
   document.getElementById("btnLogout").before(open);
+}
+
+/* gp-tour: hướng dẫn lần đầu, làm sáng ô đang chỉ */
+{
+  const steps = [
+    [".stickybar", "Tìm món", "Gõ tên món (không dấu cũng được), hoặc chọn danh mục và phân khu."],
+    ["#listContainer [data-menu]", "Đặt món", "Bấm vào đây, ghi món rồi bấm Copy đơn. Zalo quán mở ra, bạn nhớ DÁN và GỬI thì quán mới nhận đơn."],
+    [".picker", "Chưa biết ăn gì?", "Bấm một trong hai nút, admin chọn giúp bạn."]
+  ];
+  const make = (tag, css, text = "") => {
+    const n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text;
+    return n;
+  };
+  let layer = null;
+  const end = () => {
+    layer?.remove();
+    layer = null;
+    try { localStorage.setItem("gp_tour", "1"); } catch (e) {}
+    window.scrollTo(0, 0);
+  };
+  const start = () => {
+    if (layer) return;
+    const list = steps.filter(([sel]) => document.querySelector(sel));
+    let i = 0;
+    layer = make("div", "position:fixed;inset:0;z-index:100");
+    const light = make("div", "position:fixed;border:3px solid var(--primary);border-radius:14px;pointer-events:none;box-shadow:0 0 16px 4px #fb923c,0 0 0 9999px rgba(0,0,0,.55)");
+    const tip = make("div", "position:fixed;left:14px;right:14px;max-width:420px;margin:0 auto;background:#fff;border-radius:14px;padding:14px;font-size:14px;line-height:1.5");
+    const title = make("b", "display:block;font-size:16px");
+    const text = make("div", "margin:6px 0 12px");
+    const row = make("div", "display:flex;justify-content:space-between");
+    const skip = make("button", "", "Bỏ qua");
+    skip.className = "secondary";
+    const next = make("button", "");
+    row.append(skip, next);
+    tip.append(title, text, row);
+    layer.append(light, tip);
+    document.body.appendChild(layer);
+    const place = () => {
+      const [sel, head, body] = list[i];
+      const target = document.querySelector(sel);
+      if (!target) return end();
+      document.querySelector(".stickybar").classList.remove("gp-min");
+      // Về đầu trang trước vì thanh tìm kiếm là thanh ghim
+      window.scrollTo(0, 0);
+      const top = sel.includes("data-menu") ? innerHeight * 0.55 : document.querySelector("header").offsetHeight + 8;
+      window.scrollBy(0, target.getBoundingClientRect().top - top);
+      const r = target.getBoundingClientRect();
+      Object.assign(light.style, { top: r.top - 4 + "px", left: Math.max(2, r.left - 4) + "px", width: Math.min(innerWidth - 4, r.width + 8) + "px", height: r.height + 8 + "px" });
+      const below = r.top + r.height / 2 < innerHeight / 2;
+      tip.style.top = below ? r.bottom + 16 + "px" : "auto";
+      tip.style.bottom = below ? "auto" : innerHeight - r.top + 16 + "px";
+      title.textContent = `${i + 1}/${list.length} · ${head}`;
+      text.textContent = body;
+      next.textContent = i === list.length - 1 ? "Xong" : "Tiếp theo";
+    };
+    skip.onclick = end;
+    next.onclick = () => { if (++i < list.length) place(); else end(); };
+    place();
+  };
+
+  const help = make("button", "", "❓ Hướng dẫn");
+  help.type = "button";
+  help.className = "secondary small";
+  help.onclick = start;
+  document.querySelector(".tabs").appendChild(help);
+
+  // Lần đầu mở: đợi danh sách quán hiện ra rồi mới hướng dẫn
+  let seen = false;
+  try { seen = !!localStorage.getItem("gp_tour"); } catch (e) {}
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (seen || isAdmin || ++tries > 20) return clearInterval(wait);
+    const busy = [...document.querySelectorAll(".modal-backdrop")].some((x) => x.style.display === "flex");
+    if (tries > 2 && !busy && document.querySelector("#listContainer [data-menu]")) { clearInterval(wait); start(); }
+  }, 700);
+}
+
+/* gp-anim: thu gọn thanh công cụ + kiểu chuyển động cho thẻ đề xuất */
+{
+  const css = document.createElement("style");
+  css.textContent = `
+.stickybar.gp-min>.cats,.stickybar.gp-min>.toolbar,.stickybar.gp-min>.tagbar{display:none}
+.gp-fold{display:block;margin:6px auto 0;padding:4px 14px;font-size:12px;border-radius:99px}
+.card.tier{position:relative}
+body[data-tier="none"] .card.tier{animation:none;box-shadow:0 0 8px var(--neon)}
+body[data-tier="run"] .card.tier{border:4px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--gpA),var(--neon),#fff,var(--neon),#111827,var(--neon)) border-box;animation:gpRun 2s linear infinite}
+body[data-tier="shine"] .card.tier{overflow:hidden}
+body[data-tier="shine"] .card.tier::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);animation:gpShine 2.4s ease-in-out infinite}
+body[data-tier="float"] .card.tier{animation:neon 1.8s ease-in-out infinite alternate,gpFloat 2.2s ease-in-out infinite}
+body[data-tier="beat"] .card.tier{animation:neon .9s ease-in-out infinite alternate,gpBeat 1.8s ease-in-out infinite}
+body[data-tier="rainbow"] .card.tier{animation:gpColor 4s linear infinite}
+@property --gpA{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes gpRun{to{--gpA:360deg}}
+@keyframes gpShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(260%)}}
+@keyframes gpFloat{50%{transform:translateY(-8px)}}
+@keyframes gpBeat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.03)}}
+@keyframes gpColor{0%,100%{border-color:#f43f5e;box-shadow:0 0 18px #f43f5e}25%{border-color:#fbbf24;box-shadow:0 0 18px #fbbf24}50%{border-color:#22c55e;box-shadow:0 0 18px #22c55e}75%{border-color:#3b82f6;box-shadow:0 0 18px #3b82f6}}
+@media (prefers-reduced-motion:reduce){body[data-tier] .card.tier,body[data-tier] .card.tier::after{animation:none}body[data-tier] .card.tier::after{display:none}}`;
+  document.head.appendChild(css);
+
+  const bar = document.querySelector(".stickybar");
+  const fold = document.createElement("button");
+  fold.type = "button";
+  fold.className = "secondary gp-fold";
+  bar.appendChild(fold);
+  const setFold = (min) => {
+    bar.classList.toggle("gp-min", min);
+    fold.textContent = min ? "🔍 Hiện tìm kiếm & bộ lọc ▼" : "Ẩn bớt ▲";
+    try { localStorage.setItem("gp_fold", min ? "1" : ""); } catch (e) {}
+  };
+  fold.onclick = () => setFold(!bar.classList.contains("gp-min"));
+  let min = false;
+  try { min = localStorage.getItem("gp_fold") === "1"; } catch (e) {}
+  setFold(min);
+  new MutationObserver(() => {
+    const text = bar.classList.contains("gp-min") ? "🔍 Hiện tìm kiếm & bộ lọc ▼" : "Ẩn bớt ▲";
+    if (fold.textContent !== text) fold.textContent = text;
+  }).observe(bar, { attributes: true });
+
+  const label = document.createElement("label");
+  label.className = "field-label";
+  label.textContent = "✨ Kiểu chuyển động của thẻ đề xuất";
+  const sel = document.createElement("select");
+  [["", "Cơ bản (viền phát sáng)"], ["run", "Viền chạy vòng"], ["shine", "Ánh sáng quét ngang"], ["float", "Nhấp nhô"], ["beat", "Nhịp đập"], ["rainbow", "Đổi màu cầu vồng"], ["none", "Đứng yên"]]
+    .forEach(([v, t]) => sel.add(new Option(t, v)));
+  document.getElementById("featErr").before(label, sel);
+  let saved = "";
+  onSnapshot(doc(db, "settings", "anim"), (snap) => {
+    saved = snap.exists() ? snap.data().type || "" : "";
+    document.body.dataset.tier = saved;
+  }, (e) => console.warn(e));
+  document.getElementById("btnOpenFeat").addEventListener("click", () => { sel.value = saved; });
+  document.getElementById("btnSaveFeat").addEventListener("click", async () => {
+    try { await setDoc(doc(db, "settings", "anim"), { type: sel.value }); }
+    catch (e) { alert("Lỗi lưu chuyển động: " + e.message); }
+  });
 }
 
     if ("serviceWorker" in navigator) {
