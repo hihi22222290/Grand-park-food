@@ -66,6 +66,9 @@
     .tab { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     #btnSuggest { margin-left: auto; }
+    .gp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .gp-stats div { background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+    .gp-stats b { display: block; font-size: 22px; color: var(--primary); }
     @media (max-width: 520px) {
       #btnSuggest { width: 100%; margin-left: 0; text-align: center; }
       .toolbar { flex-direction: column; align-items: stretch; }
@@ -202,6 +205,47 @@
     .modal { max-height: 85vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .modal > * { flex-shrink: 0; }
     #fMenu { min-height: 180px; font-size: 16px; line-height: 1.6; }
+    /* gp-anhnen: ảnh làm nền thẻ, chữ nằm trên ảnh */
+    .card { position: relative; isolation: isolate; overflow: hidden; min-height: 220px; justify-content: flex-end; gap: 4px; padding: 12px; color: #fff; background: #374151; }
+    .card .shot { position: absolute; inset: 0; margin: 0; z-index: -1; }
+    .card .shot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 15%, rgba(0,0,0,.55) 50%, rgba(0,0,0,.9)); }
+    .card .shot img, .card .shot.noimg { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+    .card .shot.noimg { background: #9a3412; }
+    .card .shot .best { bottom: auto; top: 44px; z-index: 1; }
+    .card > .tier-badge { position: absolute; top: 10px; left: 10px; }
+    .card > :not(.shot) { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+    .card .card-head > div, .card .card-title { min-width: 0; }
+    .card .open-state.on { color: #4ade80; }
+    .card .open-state.off { color: #fca5a5; }
+    .card > div:not(.shot):not(.card-actions) { color: #fff; }
+    .card > div.open-state.on { color: #4ade80; }
+    .card > div.open-state.off { color: #fca5a5; }
+    .card .menu-text { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; color: #e5e7eb; }
+    .card > div[style*="var(--green)"], .card > div[style="font-size:12px;font-weight:600;"] { display: none; }
+    .card > div[style*="var(--muted)"] { color: #e5e7eb !important; }
+    .card .card-order { padding: 10px; font-size: 15px; margin-top: 4px; }
+    .card .card-actions { position: absolute; top: 8px; right: 8px; margin: 0; padding: 0; border: 0; gap: 6px; }
+    .card .card-actions .heart { background: rgba(255,255,255,.9); border-radius: 99px; order: 2; }
+    body .card.gpf-neon { border: 3px solid #22d3ee !important; animation: gpNeon 1.2s ease-in-out infinite alternate !important; }
+    body .card.gpf-gold { border: 5px solid transparent !important; background: linear-gradient(#374151,#374151) padding-box, linear-gradient(135deg,#8a6d1d,#fff3b0,#d4a017,#fff3b0,#8a6d1d) border-box !important; box-shadow: 0 0 14px #d4a017 !important; animation: none !important; }
+    body .card.gpf-fire { border: 3px solid #f97316 !important; animation: gpFire .5s ease-in-out infinite alternate !important; }
+    body .card.gpf-tet { border: 5px double #fde047 !important; background: #b91c1c !important; box-shadow: 0 0 0 3px #b91c1c, 0 0 16px #ef4444 !important; animation: none !important; }
+    .card .gp-fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .gp-fx span { position: absolute; font-size: 16px; }
+    .gp-flame { animation: gpFlick .6s ease-in-out infinite alternate; }
+    .gp-mai { animation: gpFlick 1.6s ease-in-out infinite alternate; }
+    .gp-star { animation: gpTwinkle 1.6s ease-in-out infinite; }
+    .gp-fall { top: -24px; animation: gpFall 4s linear infinite; }
+    .gp-fx .gp-boom { width: 4px; height: 4px; border-radius: 50%; box-shadow: 0 -26px, 18px -18px, 26px 0, 18px 18px, 0 26px, -18px 18px, -26px 0, -18px -18px; animation: gpBoom 1.8s ease-out infinite; }
+    .card > .gp-hot { position: absolute; top: 12px; right: 56px; font-size: 12px; background: #dc2626; padding: 3px 9px; border-radius: 99px; animation: gpBlink .9s ease-in-out infinite; }
+    @keyframes gpNeon { from { box-shadow: 0 0 4px #22d3ee; } to { box-shadow: 0 0 22px #22d3ee, 0 0 36px #a855f7; } }
+    @keyframes gpFire { from { box-shadow: 0 0 8px #f97316; } to { box-shadow: 0 -4px 22px #ef4444, 0 0 14px #fbbf24; } }
+    @keyframes gpFlick { to { transform: translateY(-3px) scale(1.2); } }
+    @keyframes gpTwinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
+    @keyframes gpFall { to { transform: translateY(280px) rotate(300deg); } }
+    @keyframes gpBoom { 0% { transform: scale(.1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+    @keyframes gpBlink { 50% { opacity: .35; transform: scale(1.12); } }
+    @media (prefers-reduced-motion: reduce) { .card, .gp-fx span, .card > .gp-hot { animation: none !important; } .gp-fall, .gp-boom { display: none; } }
   </style>
 </head>
 <body>
@@ -246,6 +290,11 @@
       <button class="tab" data-tab="fav">Yêu thích (<span id="favCount">0</span>)</button>
       <button class="tab" data-tab="pending" id="tabPending" style="display:none;">Chờ duyệt (<span id="pendingCount">0</span>)</button>
       <button class="secondary" id="btnSuggest">+ Đăng ký quán / dịch vụ</button>
+    </div>
+
+    <div class="gp-stats">
+      <div>🍽️ Tổng số quán ăn <b id="statTotal">…</b></div>
+      <div>🟢 Đang mở cửa <b id="statOpen">…</b></div>
     </div>
 
     <div class="stickybar">
@@ -552,6 +601,7 @@
 
     onSnapshot(collection(db, "quan"), (snap) => {
       allQuan = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      quanLoaded = true;
       render();
     });
 
@@ -578,7 +628,19 @@
       render();
     });
 
+    // Đếm quán ăn (không tính thú cưng, vệ sinh, sửa chữa)
+    let quanLoaded = false;
+    function updateStats() {
+      if (!quanLoaded) return;
+      const food = allQuan.filter((q) => !["thucung", "vesinh", "suachua"].includes(q.cat));
+      document.getElementById("statTotal").textContent = food.length;
+      document.getElementById("statOpen").textContent = food.filter((q) => isOpen(q.openTime, q.closeTime) === true).length;
+    }
+    setInterval(updateStats, 15000);
+    document.addEventListener("visibilitychange", updateStats);
+
     function render() {
+      updateStats();
       const container = document.getElementById("listContainer");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const zone = document.getElementById("zoneFilter").value;
@@ -622,8 +684,8 @@
           ${gpHit(item, q)}
           ${gpStats(item)}
           <p class="menu-text">${escapeHtml(String(item.menu || "Chưa có thực đơn").split("\n").slice(0, 3).join("\n"))}</p>
-          <button type="button" style="padding:13px;font-size:16px;border-radius:10px" data-menu="${item.id}">📖 Xem menu, đặt món</button>
-          <div style="font-size:13px;"><strong>Liên hệ:</strong> ${item.phone ? escapeHtml(item.phone) + contactButtons(item.phone) : "Chưa cập nhật"}</div>
+          <button type="button" class="card-order" data-menu="${item.id}">📖 Xem menu & đặt món</button>
+          ${currentTab === "pending" ? `<div style="font-size:13px;">${item.phone ? escapeHtml(item.phone) + contactButtons(item.phone) : "Chưa có số"}</div>` : ""}
           <div class="card-actions">
             ${currentTab !== "pending" ? `<button class="heart ${liked ? "liked" : ""}" data-fav="${item.id}" title="Yêu thích">${liked ? "❤️" : "🤍"}</button>` : `<span></span>`}
             <div style="display:flex;gap:6px;">
@@ -638,6 +700,7 @@
             </div>
           </div>
         `;
+        if (currentTab !== "pending") gpDeco(card, item.id, tier?.[0]);
         container.appendChild(card);
       });
 
@@ -1798,7 +1861,7 @@
     manual.rows = 2;
     manual.readOnly = true;
     const actions = make("div", "display:flex;gap:6px");
-    const send = make("a", "flex:1;text-align:center;padding:10px;border-radius:8px;background:#0068ff;color:#fff;font-weight:800;text-decoration:none;font-size:14px", "Copy đơn, mở Zalo");
+    const send = make("a", "flex:1;text-align:center;padding:10px;border-radius:8px;background:#0068ff;color:#fff;font-weight:800;text-decoration:none;font-size:14px", "💬 Đặt qua Zalo");
     send.href = "https://zalo.me/" + digits;
     send.target = "_blank";
     send.rel = "noopener";
@@ -1818,7 +1881,12 @@
     close.type = "button";
     close.className = "secondary";
     close.onclick = () => closeModal("menuModal");
-    actions.append(send, close);
+    if (digits) {
+      const call = make("a", "padding:10px;border-radius:8px;background:var(--green);color:#fff;font-weight:700;text-decoration:none;font-size:14px", "📞 Gọi");
+      call.href = "tel:" + digits;
+      call.target = "_top";
+      actions.append(send, call, close);
+    } else actions.append(send, close);
     full.append(actions, err, manual);
     openModal("menuModal");
 
@@ -2350,7 +2418,7 @@ function gpStats(item) {
 {
   const steps = [
     [".stickybar", "Tìm món", "Gõ tên món (không dấu cũng được), hoặc chọn danh mục và phân khu."],
-    ["#listContainer [data-menu]", "Đặt món", "Bấm vào đây, ghi món rồi bấm Copy đơn. Zalo quán mở ra, bạn nhớ DÁN và GỬI thì quán mới nhận đơn."],
+    ["#listContainer [data-menu]", "Đặt món", "Bấm vào đây, ghi món rồi bấm Đặt qua Zalo. Zalo quán mở ra, bạn nhớ DÁN và GỬI thì quán mới nhận đơn."],
     [".picker", "Chưa biết ăn gì?", "Bấm một trong hai nút, admin chọn giúp bạn."]
   ];
   const make = (tag, css, text = "") => {
@@ -2410,7 +2478,7 @@ function gpStats(item) {
   help.type = "button";
   help.className = "secondary small";
   help.onclick = start;
-  document.querySelector(".tabs").appendChild(help);
+  document.querySelector(".tabs").insertBefore(help, document.getElementById("tabPending"));
 
   // Lần đầu mở: đợi danh sách quán hiện ra rồi mới hướng dẫn
   let seen = false;
@@ -2421,6 +2489,38 @@ function gpStats(item) {
     const busy = [...document.querySelectorAll(".modal-backdrop")].some((x) => x.style.display === "flex");
     if (tries > 2 && !busy && document.querySelector("#listContainer [data-menu]")) { clearInterval(wait); start(); }
   }, 700);
+}
+
+/* gp-khung: khung + hiệu ứng riêng cho quán / hạng ưu tiên */
+var gpDecoMap = {};
+function gpDeco(card, id, tier) {
+  const conf = gpDecoMap?.[id] || gpDecoMap?.["t:" + tier];
+  if (!conf) return;
+  if (conf.frame) card.classList.add("gpf-" + conf.frame);
+  const layer = document.createElement("div");
+  layer.className = "gp-fx";
+  const add = (cls, chars, n, place) => {
+    for (let i = 0; i < n; i++) {
+      const x = document.createElement("span");
+      x.className = cls;
+      x.textContent = chars[i % chars.length];
+      x.style.cssText = place(i) + `;animation-delay:-${(i * 0.7) % 4}s`;
+      layer.appendChild(x);
+    }
+  };
+  if (conf.frame === "fire") add("gp-flame", ["🔥"], 7, (i) => `left:${i * 15}%;top:-2px`);
+  if (conf.frame === "tet") add("gp-mai", ["🌼", "🏮"], 4, (i) => `${i % 2 ? "right" : "left"}:6px;top:${i < 2 ? 44 : 82}px`);
+  const fx = conf.fx || [];
+  if (fx.includes("star")) add("gp-star", ["✨", "⭐"], 8, (i) => `left:${(i * 37 + 8) % 92}%;top:${(i * 23 + 10) % 55}%`);
+  if (fx.includes("fall")) add("gp-fall", ["🌸", "💖"], 9, (i) => `left:${(i * 11 + 3) % 95}%`);
+  if (fx.includes("boom")) add("gp-boom", [""], 3, (i) => `left:${18 + i * 30}%;top:${18 + (i % 2) * 18}%;color:${["#fde047", "#f472b6", "#67e8f9"][i]}`);
+  card.querySelector(".shot").after(layer);
+  if (fx.includes("hot")) {
+    const hot = document.createElement("b");
+    hot.className = "gp-hot";
+    hot.textContent = "🔥 HOT";
+    card.appendChild(hot);
+  }
 }
 
 /* gp-anim: thu gọn thanh công cụ + kiểu chuyển động cho thẻ đề xuất */
@@ -2472,14 +2572,48 @@ body[data-tier="rainbow"] .card.tier{animation:gpColor 4s linear infinite}
   [["", "Cơ bản (viền phát sáng)"], ["run", "Viền chạy vòng"], ["shine", "Ánh sáng quét ngang"], ["float", "Nhấp nhô"], ["beat", "Nhịp đập"], ["rainbow", "Đổi màu cầu vồng"], ["none", "Đứng yên"]]
     .forEach(([v, t]) => sel.add(new Option(t, v)));
   document.getElementById("featErr").before(label, sel);
+  const opts = (list) => list.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  const panel = document.createElement("div");
+  panel.style.cssText = "display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border);padding-top:8px";
+  panel.innerHTML = `<b>🎨 Khung và hiệu ứng riêng</b>
+    <select></select>
+    <select>${opts([["", "Khung mặc định"], ["neon", "Neon phát sáng"], ["gold", "Vàng kim sang trọng"], ["fire", "Lửa cháy"], ["tet", "Lễ Tết (hoa mai, lồng đèn)"]])}</select>
+    ${[["star", "✨ Lấp lánh sao"], ["fall", "🌸 Hoa, tim rơi"], ["boom", "🎆 Pháo hoa"], ["hot", "🔥 Nhãn HOT nhấp nháy"]].map(([v, t]) => `<label style="display:flex;gap:8px;font-size:14px"><input type="checkbox" value="${v}"> ${t}</label>`).join("")}`;
+  document.getElementById("featErr").before(panel);
+  const [target, frame] = panel.querySelectorAll("select");
+  const boxes = [...panel.querySelectorAll("input")];
+  let draft = {};
+  const showConf = () => {
+    const c = draft[target.value] || {};
+    frame.value = c.frame || "";
+    boxes.forEach((b) => { b.checked = !!c.fx?.includes(b.value); });
+  };
+  const keepConf = () => {
+    const fx = boxes.filter((b) => b.checked).map((b) => b.value);
+    if (frame.value || fx.length) draft[target.value] = { frame: frame.value, fx };
+    else delete draft[target.value];
+  };
+  target.onchange = showConf;
+  frame.onchange = keepConf;
+  boxes.forEach((b) => { b.onchange = keepConf; });
+
   let saved = "";
   onSnapshot(doc(db, "settings", "anim"), (snap) => {
     saved = snap.exists() ? snap.data().type || "" : "";
     document.body.dataset.tier = saved;
+    gpDecoMap = (snap.exists() && snap.data().shops) || {};
+    render();
   }, (e) => console.warn(e));
-  document.getElementById("btnOpenFeat").addEventListener("click", () => { sel.value = saved; });
+  document.getElementById("btnOpenFeat").addEventListener("click", () => {
+    sel.value = saved;
+    draft = { ...gpDecoMap };
+    target.textContent = "";
+    TIERS.forEach(([k, t]) => target.add(new Option("Cả hạng " + t, "t:" + k)));
+    allQuan.forEach((q) => target.add(new Option(q.name || q.id, q.id)));
+    showConf();
+  });
   document.getElementById("btnSaveFeat").addEventListener("click", async () => {
-    try { await setDoc(doc(db, "settings", "anim"), { type: sel.value }); }
+    try { await setDoc(doc(db, "settings", "anim"), { type: sel.value, shops: draft }); }
     catch (e) { alert("Lỗi lưu chuyển động: " + e.message); }
   });
 }
